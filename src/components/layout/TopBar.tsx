@@ -116,6 +116,7 @@ export default function TopBar({ userInfo }: TopBarProps) {
         <SearchBox
           key={q}
           size="large"
+          appearance="filled-darker"
           ref={searchInputRef}
           className={styles.search}
           placeholder="Search titles (Ctrl+K)"

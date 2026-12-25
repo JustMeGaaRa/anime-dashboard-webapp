@@ -6,6 +6,7 @@ import {
   Dropdown,
   makeStyles,
   Option,
+  shorthands,
   Tab,
   TabList,
   tokens,
@@ -31,6 +32,11 @@ const useStyles = makeStyles({
     gap: tokens.spacingHorizontalS,
   },
   dropdown: { minWidth: '160px' },
+  // Matches the borderless dropdown beside it.
+  sortButton: {
+    backgroundColor: tokens.colorNeutralBackground1,
+    ...shorthands.borderColor('transparent'),
+  },
   tabs: {
     overflowX: 'auto',
     scrollbarWidth: 'none',
@@ -87,6 +93,7 @@ export function MyListSection({
         <div className={styles.sort}>
           <Dropdown
             size="large"
+            appearance="filled-lighter"
             className={styles.dropdown}
             aria-label="Sort by"
             value={SORT_LABELS[sortBy]}
@@ -101,6 +108,7 @@ export function MyListSection({
           </Dropdown>
           <Tooltip content={sortLabel} relationship="label">
             <Button
+              className={styles.sortButton}
               icon={sortOrder === 'asc' ? <ArrowSortUpLinesRegular /> : <ArrowSortDownLinesRegular />}
               onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
             />
