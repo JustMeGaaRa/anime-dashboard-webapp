@@ -30,8 +30,10 @@ const useStyles = makeStyles({
     position: 'sticky',
     top: 0,
     zIndex: 10,
+    // On phones the brand and search rows scroll away and only the tabs stay pinned.
+    '@media (max-width: 700px)': { top: '-112px' },
     backgroundColor: tokens.colorNeutralBackground1,
-    borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    boxShadow: tokens.shadow8,
   },
   inner: {
     display: 'grid',
@@ -50,6 +52,9 @@ const useStyles = makeStyles({
   },
   brand: {
     gridArea: 'brand',
+    display: 'flex',
+    alignItems: 'center',
+    minHeight: '44px',
     color: 'inherit',
     textDecorationLine: 'none',
     whiteSpace: 'nowrap',
@@ -103,13 +108,14 @@ export default function TopBar({ userInfo }: TopBarProps) {
           <Subtitle2>JustMeGaaRa / Anime</Subtitle2>
         </Link>
         <nav className={styles.nav}>
-          <TabList selectedValue={pathname} onTabSelect={navigate}>
+          <TabList appearance="subtle-circular" selectedValue={pathname} onTabSelect={navigate}>
             <Tab value="/">Dashboard</Tab>
             <Tab value="/trending">Top Anime</Tab>
           </TabList>
         </nav>
         <SearchBox
           key={q}
+          size="large"
           ref={searchInputRef}
           className={styles.search}
           placeholder="Search titles (Ctrl+K)"
@@ -147,7 +153,7 @@ export default function TopBar({ userInfo }: TopBarProps) {
               </MenuPopover>
             </Menu>
           ) : (
-            <Button as="a" href="/auth/login" appearance="primary">
+            <Button as="a" href="/auth/login" appearance="primary" shape="circular">
               Sign in with MAL
             </Button>
           )}

@@ -33,6 +33,8 @@ const useStyles = makeStyles({
   dropdown: { minWidth: '160px' },
   tabs: {
     overflowX: 'auto',
+    scrollbarWidth: 'none',
+    padding: tokens.spacingVerticalXXS,
     marginBottom: tokens.spacingVerticalL,
   },
   count: { marginLeft: tokens.spacingHorizontalS },
@@ -84,6 +86,7 @@ export function MyListSection({
       <SectionHeader title="My list" subtitle="Everything you're tracking">
         <div className={styles.sort}>
           <Dropdown
+            size="large"
             className={styles.dropdown}
             aria-label="Sort by"
             value={SORT_LABELS[sortBy]}
@@ -106,6 +109,7 @@ export function MyListSection({
       </SectionHeader>
       <TabList
         className={styles.tabs}
+        appearance="filled-circular"
         aria-label="Filter my list"
         selectedValue={activeFilter}
         onTabSelect={(_, data) => setActiveFilter(data.value as string)}
@@ -123,7 +127,7 @@ export function MyListSection({
                 showZero
                 overflowCount={9999}
                 appearance="filled"
-                color={activeFilter === f.key ? 'brand' : 'informative'}
+                color="informative"
               />
             </Tab>
           );

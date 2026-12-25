@@ -34,7 +34,7 @@ const useStyles = makeStyles({
     alignSelf: 'start',
     aspectRatio: '5 / 7',
     overflow: 'hidden',
-    borderRadius: tokens.borderRadiusLarge,
+    borderRadius: tokens.borderRadiusXLarge,
     boxShadow: tokens.shadow16,
     '@media (max-width: 800px)': { width: '160px' },
   },
@@ -129,7 +129,7 @@ export function DetailHero({
         </div>
         <Body1 as="p" className={styles.synopsis}>{anime.synopsis}</Body1>
         <div className={styles.row}>
-          <Button appearance="primary" size="large" icon={<PlayFilled />}>
+          <Button appearance="primary" shape="circular" size="large" icon={<PlayFilled />}>
             {currentList === 'watching' ? `Continue Ep ${watchedEps + 1}` : 'Watch Now'}
           </Button>
           <ListMenu
@@ -137,7 +137,7 @@ export function DetailHero({
             onSetList={onSetList}
             onRemove={onRemove}
             trigger={
-              <MenuButton size="large">{currentList ? LIST_LABELS[currentList] : 'Add to list'}</MenuButton>
+              <MenuButton size="large" shape="circular">{currentList ? LIST_LABELS[currentList] : 'Add to list'}</MenuButton>
             }
           />
         </div>

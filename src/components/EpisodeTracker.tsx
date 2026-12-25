@@ -12,10 +12,10 @@ const useStyles = makeStyles({
   grid: {
     display: 'flex',
     flexWrap: 'wrap',
-    gap: tokens.spacingHorizontalXS,
+    gap: tokens.spacingHorizontalS,
   },
   episode: {
-    minWidth: '40px',
+    width: '48px',
     fontVariantNumeric: 'tabular-nums',
   },
   hint: { color: tokens.colorNeutralForeground3 },

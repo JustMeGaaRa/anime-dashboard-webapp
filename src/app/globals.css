@@ -11,3 +11,49 @@ img {
   display: block;
   max-width: 100%;
 }
+
+/*
+ * App-wide adjustments to Fluent components, using their public `fui-` class names.
+ * The `body` prefix outranks Fluent's single-class styles.
+ */
+
+/* Fluent's minimum touch target on web is 44 x 44. */
+body :is(.fui-Button, .fui-MenuItem, .fui-MenuItemRadio, .fui-Tab, .fui-Option, .fui-AccordionHeader__button) {
+  min-height: 44px;
+}
+
+body .fui-Button {
+  min-width: 44px;
+}
+
+body :is(.fui-SearchBox, .fui-Dropdown) {
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+/* Solid material: cards are lifted off the canvas. */
+body .fui-Card {
+  --fui-Card--border-radius: var(--borderRadiusXLarge);
+  box-shadow: var(--shadow4);
+}
+
+/* Acrylic material, only on transient light-dismiss surfaces. */
+body :is(.fui-MenuPopover, .fui-Listbox, .fui-Toast) {
+  border-radius: var(--borderRadiusXLarge);
+  background-color: color-mix(in srgb, var(--colorNeutralBackground1) 72%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(150%);
+  backdrop-filter: blur(30px) saturate(150%);
+}
+
+/* Items are opaque by default, which would hide the acrylic underneath. */
+body :is(.fui-MenuItem, .fui-MenuItemRadio, .fui-Option):not(:hover, :focus-visible) {
+  background-color: transparent;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body :is(.fui-MenuPopover, .fui-Listbox, .fui-Toast) {
+    background-color: var(--colorNeutralBackground1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

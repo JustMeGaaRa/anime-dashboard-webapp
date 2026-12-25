@@ -13,6 +13,8 @@ import { unmapListStatus } from '@/lib/mapper';
 const useStyles = makeStyles({
   tabs: {
     overflowX: 'auto',
+    scrollbarWidth: 'none',
+    padding: tokens.spacingVerticalXXS,
     marginBottom: tokens.spacingVerticalXXL,
   },
   list: {
@@ -129,6 +131,7 @@ export default function TrendingAll({ initialData, currentType }: TrendingAllPro
 
       <TabList
         className={styles.tabs}
+        appearance="filled-circular"
         selectedValue={`/trending?type=${currentType}`}
         onTabSelect={navigate}
       >

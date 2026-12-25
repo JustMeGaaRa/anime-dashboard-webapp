@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Link } from '@fluentui/react-components';
+import { Button } from '@fluentui/react-components';
 import { ANIME, ANIME_BY_ID, RECENTLY_WATCHED_IDS } from '@/lib/data';
 import { useStore } from '@/lib/store';
 import type { MALProfileData, MALListItem } from '@/app/page';
@@ -185,16 +185,9 @@ export default function Dashboard({ malData }: DashboardProps) {
       />
 
       <div style={{ textAlign: 'center' }}>
-        <Link
-          href="/trending"
-          onClick={(e) => {
-            if (e.ctrlKey || e.metaKey) return;
-            e.preventDefault();
-            router.push('/trending');
-          }}
-        >
+        <Button appearance="subtle" shape="circular" onClick={() => router.push('/trending')}>
           Browse top anime →
-        </Link>
+        </Button>
       </div>
     </main>
   );

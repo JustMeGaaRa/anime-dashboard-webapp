@@ -26,9 +26,18 @@ const useStyles = makeStyles({
     gap: tokens.spacingHorizontalL,
     height: '100%',
     boxSizing: 'border-box',
-    ':hover': {
-      backgroundColor: tokens.colorNeutralBackground1Hover,
-      boxShadow: tokens.shadow8,
+    transitionProperty: 'box-shadow, transform, background-color',
+    transitionDuration: tokens.durationNormal,
+    '@media (hover: hover)': {
+      ':hover': {
+        backgroundColor: tokens.colorNeutralBackground1Hover,
+        boxShadow: tokens.shadow16,
+        transform: 'translateY(-2px)',
+      },
+    },
+    ':active': { transform: 'scale(0.99)' },
+    '@media (prefers-reduced-motion: reduce)': {
+      transitionDuration: '0.01ms',
     },
     '@media (max-width: 600px)': {
       gridTemplateColumns: '96px minmax(0, 1fr)',

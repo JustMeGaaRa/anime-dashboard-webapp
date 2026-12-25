@@ -25,6 +25,8 @@ const useStyles = makeStyles({
     opacity: 0,
     boxShadow: tokens.shadow8,
     ':focus-visible': { opacity: 1 },
+    // Touch devices swipe; an invisible button would only swallow taps.
+    '@media (hover: none)': { display: 'none' },
   },
   prev: { left: '-12px' },
   next: { right: '-12px' },
