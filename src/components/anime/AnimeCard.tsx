@@ -15,9 +15,9 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { MoreHorizontalRegular, StarFilled } from '@fluentui/react-icons';
-import { LIST_LABELS } from '@/lib/data';
 import type { Anime } from '@/lib/types';
 import { ListMenu } from './ListMenu';
+import { ListBadge } from './ListStatus';
 
 const PHONE = '@media (max-width: 600px)';
 
@@ -241,9 +241,7 @@ export default function AnimeCard({
               {anime.status}
             </Badge>
             {showListStatus && currentList && (
-              <Badge appearance="outline" color="brand">
-                {LIST_LABELS[currentList]}
-              </Badge>
+              <ListBadge list={currentList} />
             )}
           </div>
           <ListMenu

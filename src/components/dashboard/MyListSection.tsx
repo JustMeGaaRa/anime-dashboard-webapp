@@ -21,6 +21,7 @@ import type { Anime } from '@/lib/types';
 import AnimeCard from '../anime/AnimeCard';
 import { FILTERS } from '@/lib/data';
 import type { MALListItem } from '@/app/page';
+import { ListDot } from '../anime/ListStatus';
 import { EmptyState } from '../ui/EmptyState';
 import { useLayoutStyles } from '../ui/layout';
 import { SectionHeader } from '../ui/SectionHeader';
@@ -127,7 +128,7 @@ export function MyListSection({
             ? malList.filter((item) => item.listKey === f.key).length
             : Object.values(lists).filter((v) => v === f.key).length;
           return (
-            <Tab key={f.key} id={`list-tab-${f.key}`} value={f.key} aria-controls="list-panel">
+            <Tab key={f.key} id={`list-tab-${f.key}`} value={f.key} aria-controls="list-panel" icon={<ListDot list={f.key} />}>
               {f.label}
               <CounterBadge
                 className={styles.count}

@@ -16,6 +16,7 @@ import { CalendarRegular, ClockRegular, MicRegular, PlayFilled, TvRegular } from
 import { LIST_LABELS } from '@/lib/data';
 import type { Anime } from '@/lib/types';
 import { ListMenu } from './ListMenu';
+import { ListDot } from './ListStatus';
 
 const useStyles = makeStyles({
   root: {
@@ -137,7 +138,7 @@ export function DetailHero({
             onSetList={onSetList}
             onRemove={onRemove}
             trigger={
-              <MenuButton size="large" shape="circular">{currentList ? LIST_LABELS[currentList] : 'Add to list'}</MenuButton>
+              <MenuButton size="large" shape="circular" icon={currentList ? <ListDot list={currentList} /> : undefined}>{currentList ? LIST_LABELS[currentList] : 'Add to list'}</MenuButton>
             }
           />
         </div>

@@ -14,6 +14,7 @@ import {
 } from '@fluentui/react-components';
 import { DeleteRegular } from '@fluentui/react-icons';
 import { LIST_LABELS, LIST_ORDER } from '@/lib/data';
+import { ListDot } from './ListStatus';
 
 interface ListMenuProps {
   /** A single element that opens the menu. */
@@ -42,7 +43,7 @@ export function ListMenu({ trigger, current, onSetList, onRemove }: ListMenuProp
           <MenuGroup>
             <MenuGroupHeader>Move to list</MenuGroupHeader>
             {LIST_ORDER.map((key) => (
-              <MenuItemRadio key={key} name="list" value={key}>
+              <MenuItemRadio key={key} name="list" value={key} icon={<ListDot list={key} />}>
                 {LIST_LABELS[key]}
               </MenuItemRadio>
             ))}
