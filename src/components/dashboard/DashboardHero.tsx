@@ -24,13 +24,20 @@ const useStyles = makeStyles({
     gap: tokens.spacingHorizontalS,
     '@media (max-width: 600px)': {
       display: 'grid',
-      gridTemplateColumns: '1fr 1fr',
+      gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
       width: '100%',
     },
   },
   stat: {
     minWidth: '104px',
     gap: 0,
+    '@media (max-width: 600px)': {
+      minWidth: 0,
+      alignItems: 'center',
+      textAlign: 'center',
+      paddingLeft: tokens.spacingHorizontalXS,
+      paddingRight: tokens.spacingHorizontalXS,
+    },
   },
   label: { color: tokens.colorNeutralForeground3 },
 });
@@ -51,7 +58,7 @@ export function DashboardHero({ malData, stats }: DashboardHeroProps) {
     { label: 'Watching', value: stats.watching },
     { label: 'Planned', value: stats.planned },
     { label: 'Completed', value: stats.completed },
-    { label: 'On your list', value: stats.total },
+    { label: 'Total', value: stats.total },
   ];
 
   return (
