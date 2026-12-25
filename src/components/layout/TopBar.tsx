@@ -148,7 +148,9 @@ export default function TopBar({ userInfo }: TopBarProps) {
     <header className={styles.root}>
       <div className={styles.inner}>
         <Link href="/" className={mergeClasses(styles.brand, searchOpen && styles.hiddenOnPhone)}>
-          <Subtitle2>JustMeGaaRa / Anime</Subtitle2>
+          <Subtitle2 wrap={false} truncate block>
+            JustMeGaaRa / Anime
+          </Subtitle2>
         </Link>
         <NavLinks label="Main" className={styles.nav} items={NAV_ITEMS} current={pathname} />
         <form

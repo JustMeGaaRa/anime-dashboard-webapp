@@ -21,7 +21,8 @@ export const useLayoutStyles = makeStyles({
     display: 'flex',
     flexDirection: 'column',
     flexShrink: 0,
-    width: 'min(410px, 85vw)',
+    // Leaves room for the next card to peek in; 264px is the narrowest a card stays readable.
+    width: 'min(410px, max(264px, calc(100% - 56px)))',
     scrollSnapAlign: 'start',
   },
   pageHead: {

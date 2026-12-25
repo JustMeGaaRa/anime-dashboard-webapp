@@ -40,7 +40,8 @@ const useStyles = makeStyles({
       transitionDuration: '0.01ms',
     },
     '@media (max-width: 600px)': {
-      gridTemplateColumns: '96px minmax(0, 1fr)',
+      // The text column keeps room for a badge and the menu; the poster gives way first.
+      gridTemplateColumns: 'minmax(64px, 96px) minmax(150px, 1fr)',
     },
   },
   poster: {
