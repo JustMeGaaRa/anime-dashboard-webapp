@@ -67,6 +67,9 @@ const useStyles = makeStyles({
     whiteSpace: 'nowrap',
     overflow: 'hidden',
   },
+  brandText: {
+    '@media (max-width: 359px)': { fontSize: tokens.fontSizeBase300 },
+  },
   nav: { gridArea: 'nav' },
   search: {
     gridArea: 'search',
@@ -148,7 +151,7 @@ export default function TopBar({ userInfo }: TopBarProps) {
     <header className={styles.root}>
       <div className={styles.inner}>
         <Link href="/" className={mergeClasses(styles.brand, searchOpen && styles.hiddenOnPhone)}>
-          <Subtitle2 wrap={false} truncate block>
+          <Subtitle2 wrap={false} truncate block className={styles.brandText}>
             JustMeGaaRa / Anime
           </Subtitle2>
         </Link>

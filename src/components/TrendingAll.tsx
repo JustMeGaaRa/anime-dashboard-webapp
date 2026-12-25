@@ -145,6 +145,7 @@ export default function TrendingAll({ initialData, currentType }: TrendingAllPro
               onSetList={(k) => handleSetList(item.anime.id, k)}
               onRemove={() => handleRemove(item.anime.id)}
               showListStatus={true}
+              phoneLayout="row"
             />
           </div>
         ))}

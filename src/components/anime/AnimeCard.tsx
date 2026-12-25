@@ -10,6 +10,7 @@ import {
   makeStyles,
   mergeClasses,
   ProgressBar,
+  shorthands,
   Subtitle2,
   tokens,
 } from '@fluentui/react-components';
@@ -17,6 +18,8 @@ import { MoreHorizontalRegular, StarFilled } from '@fluentui/react-icons';
 import { LIST_LABELS } from '@/lib/data';
 import type { Anime } from '@/lib/types';
 import { ListMenu } from './ListMenu';
+
+const PHONE = '@media (max-width: 600px)';
 
 const useStyles = makeStyles({
   root: {
@@ -39,10 +42,42 @@ const useStyles = makeStyles({
     '@media (prefers-reduced-motion: reduce)': {
       transitionDuration: '0.01ms',
     },
-    '@media (max-width: 600px)': {
-      // The text column keeps room for a badge and the menu; the poster gives way first.
-      gridTemplateColumns: 'minmax(64px, 96px) minmax(150px, 1fr)',
+  },
+  // Phones, in grids and carousels: poster on top, a few lines of text below.
+  stacked: {
+    [PHONE]: {
+      '--fui-Card--size': tokens.spacingHorizontalS,
+      gridTemplateColumns: 'minmax(0, 1fr)',
+      gridTemplateRows: 'auto 1fr',
+      gap: tokens.spacingVerticalS,
     },
+  },
+  // Phones, in ranked lists: the same short text beside a small poster.
+  row: {
+    [PHONE]: { gridTemplateColumns: '88px minmax(0, 1fr)' },
+  },
+  // Moves the menu onto the poster, where it does not take width from the text.
+  menuOnPoster: {
+    [PHONE]: {
+      position: 'absolute',
+      top: tokens.spacingVerticalM,
+      right: tokens.spacingHorizontalM,
+      backgroundColor: tokens.colorBackgroundOverlay,
+      borderRadius: tokens.borderRadiusCircular,
+      // Transparent border: a 32px circle to look at, still 44px to tap.
+      ...shorthands.border('6px', 'solid', 'transparent'),
+      backgroundClip: 'padding-box',
+    },
+  },
+  titleFirst: {
+    [PHONE]: { order: -1, fontSize: tokens.fontSizeBase300, lineHeight: tokens.lineHeightBase300 },
+  },
+  statusLast: {
+    [PHONE]: { order: 1, marginTop: 'auto', paddingTop: tokens.spacingVerticalXS },
+  },
+  // Detail the phone card leaves to the detail page.
+  extra: {
+    [PHONE]: { display: 'none' },
   },
   poster: {
     position: 'relative',
@@ -151,6 +186,8 @@ interface AnimeCardProps {
   onRemove: () => void;
   showListStatus?: boolean;
   className?: string;
+  /** How the card is arranged on phones. */
+  phoneLayout?: 'stacked' | 'row';
 }
 
 export default function AnimeCard({
@@ -161,11 +198,13 @@ export default function AnimeCard({
   onRemove,
   showListStatus = false,
   className,
+  phoneLayout = 'stacked',
 }: AnimeCardProps) {
   const styles = useStyles();
+  const stacked = phoneLayout === 'stacked';
 
   return (
-    <Card className={mergeClasses(styles.root, className)}>
+    <Card className={mergeClasses(styles.root, stacked ? styles.stacked : styles.row, className)}>
       <div className={styles.poster}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={styles.image} src={anime.poster} alt="" />
@@ -182,7 +221,7 @@ export default function AnimeCard({
         )}
       </div>
       <div className={styles.body}>
-        <div className={styles.top}>
+        <div className={mergeClasses(styles.top, stacked && styles.statusLast)}>
           <div className={styles.badges}>
             <Badge appearance="tint" color={STATUS_COLORS[anime.status]}>
               {anime.status}
@@ -199,7 +238,7 @@ export default function AnimeCard({
             onRemove={onRemove}
             trigger={
               <Button
-                className={styles.menuButton}
+                className={mergeClasses(styles.menuButton, stacked && styles.menuOnPoster)}
                 appearance="subtle"
                 icon={<MoreHorizontalRegular />}
                 aria-label={`Manage ${anime.title}`}
@@ -210,7 +249,7 @@ export default function AnimeCard({
         <Caption1 className={styles.muted} truncate wrap={false}>
           {anime.season}
         </Caption1>
-        <Subtitle2 as="h3" className={styles.title}>
+        <Subtitle2 as="h3" className={mergeClasses(styles.title, stacked && styles.titleFirst)}>
           <Link className={styles.link} href={`/anime/${anime.id}`} title={anime.title}>
             {anime.title}
           </Link>
@@ -219,9 +258,9 @@ export default function AnimeCard({
           <span className={styles.stat}>
             <StarFilled className={styles.star} />
             <Body1Strong>{anime.score.toFixed(2)}</Body1Strong>
-            <Caption1 className={styles.muted}>{anime.userCount.toLocaleString('en-US')} users</Caption1>
+            <Caption1 className={mergeClasses(styles.muted, styles.extra)}>{anime.userCount.toLocaleString('en-US')} users</Caption1>
           </span>
-          <span className={styles.stat}>
+          <span className={mergeClasses(styles.stat, styles.extra)}>
             <Body1Strong>#{anime.rank.toLocaleString('en-US')}</Body1Strong>
             <Caption1 className={styles.muted}>Ranking</Caption1>
           </span>
@@ -231,7 +270,7 @@ export default function AnimeCard({
             Ep {watchedEps} / {anime.episodes || '?'}
           </Caption1>
         )}
-        <div className={mergeClasses(styles.badges, styles.genres)}>
+        <div className={mergeClasses(styles.badges, styles.genres, styles.extra)}>
           {anime.genres.filter(Boolean).map((g) => (
             <Badge key={g} appearance="outline" color="informative" shape="rounded">
               {g}

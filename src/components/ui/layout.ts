@@ -16,13 +16,18 @@ export const useLayoutStyles = makeStyles({
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fill, minmax(min(400px, 100%), 1fr))',
     gap: tokens.spacingHorizontalL,
+    '@media (max-width: 600px)': {
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      gap: tokens.spacingHorizontalM,
+    },
   },
   rowCard: {
     display: 'flex',
     flexDirection: 'column',
     flexShrink: 0,
-    // Leaves room for the next card to peek in; 264px is the narrowest a card stays readable.
-    width: 'min(410px, max(264px, calc(100% - 56px)))',
+    width: '410px',
+    // Two poster cards and a peek of the third.
+    '@media (max-width: 600px)': { width: '44%' },
     scrollSnapAlign: 'start',
   },
   pageHead: {
