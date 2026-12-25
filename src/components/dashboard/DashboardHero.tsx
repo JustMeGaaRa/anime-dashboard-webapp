@@ -10,7 +10,8 @@ const useStyles = makeStyles({
     alignItems: 'flex-end',
     justifyContent: 'space-between',
     gap: tokens.spacingHorizontalXXL,
-    marginBottom: '32px',
+    marginBottom: '56px',
+    '@media (max-width: 700px)': { marginBottom: '48px' },
   },
   eyebrow: { color: tokens.colorBrandForeground1 },
   title: {

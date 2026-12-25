@@ -23,7 +23,7 @@ const useStyles = makeStyles({
     gridTemplateColumns: '220px minmax(0, 1fr)',
     gap: tokens.spacingHorizontalXXXL,
     padding: tokens.spacingHorizontalXXXL,
-    marginBottom: '48px',
+    marginBottom: '56px',
     '@media (max-width: 800px)': {
       gridTemplateColumns: 'minmax(0, 1fr)',
       padding: tokens.spacingHorizontalXL,

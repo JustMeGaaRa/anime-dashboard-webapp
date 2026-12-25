@@ -31,6 +31,15 @@ body :is(.fui-SearchBox, .fui-Dropdown) {
   box-sizing: border-box;
 }
 
+/* The search field's clear button, only while it is shown. */
+body .fui-SearchBox:focus-within .fui-SearchBox__dismiss {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+
 /* Solid material: cards are lifted off the canvas. */
 body .fui-Card {
   --fui-Card--border-radius: var(--borderRadiusXLarge);

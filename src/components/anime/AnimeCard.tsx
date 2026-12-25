@@ -81,6 +81,7 @@ const useStyles = makeStyles({
   },
   badges: {
     display: 'flex',
+    whiteSpace: 'nowrap',
     flexWrap: 'wrap',
     gap: tokens.spacingHorizontalXS,
   },

@@ -9,7 +9,8 @@ export const useLayoutStyles = makeStyles({
     padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalXXL} 96px`,
   },
   section: {
-    marginBottom: '48px',
+    marginBottom: '56px',
+    '@media (max-width: 700px)': { marginBottom: '48px' },
   },
   grid: {
     display: 'grid',
