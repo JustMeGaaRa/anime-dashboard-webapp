@@ -92,6 +92,12 @@ const useStyles = makeStyles({
     height: '100%',
     objectFit: 'cover',
   },
+  position: {
+    position: 'absolute',
+    left: tokens.spacingHorizontalXS,
+    top: tokens.spacingVerticalXS,
+    fontVariantNumeric: 'tabular-nums',
+  },
   rating: {
     position: 'absolute',
     left: tokens.spacingHorizontalXS,
@@ -186,6 +192,8 @@ interface AnimeCardProps {
   onRemove: () => void;
   showListStatus?: boolean;
   className?: string;
+  /** Place in a ranked list, shown on the poster. */
+  position?: number;
   /** How the card is arranged on phones. */
   phoneLayout?: 'stacked' | 'row';
 }
@@ -198,6 +206,7 @@ export default function AnimeCard({
   onRemove,
   showListStatus = false,
   className,
+  position,
   phoneLayout = 'stacked',
 }: AnimeCardProps) {
   const styles = useStyles();
@@ -208,6 +217,11 @@ export default function AnimeCard({
       <div className={styles.poster}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={styles.image} src={anime.poster} alt="" />
+        {position !== undefined && (
+          <Badge className={styles.position} appearance="filled" color="brand" size="large" shape="rounded">
+            #{position}
+          </Badge>
+        )}
         <Badge className={styles.rating} appearance="filled" color="subtle" shape="rounded">
           {anime.ageRating}
         </Badge>
@@ -260,10 +274,13 @@ export default function AnimeCard({
             <Body1Strong>{anime.score.toFixed(2)}</Body1Strong>
             <Caption1 className={mergeClasses(styles.muted, styles.extra)}>{anime.userCount.toLocaleString('en-US')} users</Caption1>
           </span>
-          <span className={mergeClasses(styles.stat, styles.extra)}>
-            <Body1Strong>#{anime.rank.toLocaleString('en-US')}</Body1Strong>
-            <Caption1 className={styles.muted}>Ranking</Caption1>
-          </span>
+          {/* Skipped when the poster badge already shows the same number. */}
+          {anime.rank !== position && (
+            <span className={mergeClasses(styles.stat, styles.extra)}>
+              <Body1Strong>#{anime.rank.toLocaleString('en-US')}</Body1Strong>
+              <Caption1 className={styles.muted}>Ranking</Caption1>
+            </span>
+          )}
         </div>
         {currentList === 'watching' && (
           <Caption1 className={styles.muted}>

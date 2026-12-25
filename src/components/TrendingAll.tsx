@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Body1, makeStyles, Spinner, Title2, Title3, tokens } from '@fluentui/react-components';
+import { Body1, makeStyles, Spinner, Title2, tokens } from '@fluentui/react-components';
 import { useStore } from '@/lib/store';
 import AnimeCard from './anime/AnimeCard';
 import { useLayoutStyles } from './ui/layout';
@@ -18,16 +18,6 @@ const useStyles = makeStyles({
     display: 'flex',
     flexDirection: 'column',
     gap: tokens.spacingVerticalM,
-  },
-  row: {
-    display: 'grid',
-    gridTemplateColumns: '56px minmax(0, 1fr)',
-    alignItems: 'center',
-    '@media (max-width: 600px)': { gridTemplateColumns: '36px minmax(0, 1fr)' },
-  },
-  rank: {
-    color: tokens.colorNeutralForeground3,
-    fontVariantNumeric: 'tabular-nums',
   },
   end: {
     display: 'flex',
@@ -136,18 +126,17 @@ export default function TrendingAll({ initialData, currentType }: TrendingAllPro
 
       <div className={styles.list}>
         {items.map((item, i) => (
-          <div className={styles.row} key={item.anime.id}>
-            <Title3 className={styles.rank}>{String(i + 1).padStart(2, '0')}</Title3>
-            <AnimeCard
-              anime={item.anime}
-              currentList={item.listKey ?? lists[item.anime.id] ?? null}
-              watchedEps={item.watchedEps || (watchedEps[item.anime.id] ?? 0)}
-              onSetList={(k) => handleSetList(item.anime.id, k)}
-              onRemove={() => handleRemove(item.anime.id)}
-              showListStatus={true}
-              phoneLayout="row"
-            />
-          </div>
+          <AnimeCard
+            key={item.anime.id}
+            position={i + 1}
+            anime={item.anime}
+            currentList={item.listKey ?? lists[item.anime.id] ?? null}
+            watchedEps={item.watchedEps || (watchedEps[item.anime.id] ?? 0)}
+            onSetList={(k) => handleSetList(item.anime.id, k)}
+            onRemove={() => handleRemove(item.anime.id)}
+            showListStatus={true}
+            phoneLayout="row"
+          />
         ))}
         {count < total && (
           <div className={styles.end} ref={sentinelRef}>
