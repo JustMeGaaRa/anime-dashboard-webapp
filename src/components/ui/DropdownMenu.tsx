@@ -108,9 +108,11 @@ interface DropdownContentProps {
   children: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
+  /** Which trigger edge the popup lines up with. */
+  align?: 'start' | 'end';
 }
 
-function DropdownContent({ children, className = 'ac-menu-pop', style }: DropdownContentProps) {
+function DropdownContent({ children, className = 'ac-menu-pop', style, align = 'end' }: DropdownContentProps) {
   const { open, rootRef, popupRef } = useDropdown();
 
   // Position the popup with `position: fixed` relative to the trigger's viewport
@@ -128,7 +130,16 @@ function DropdownContent({ children, className = 'ac-menu-pop', style }: Dropdow
       const above = rect.top - 4 - height;
       const top = below + height > window.innerHeight && above >= 0 ? above : below;
       popup.style.top = `${top}px`;
-      popup.style.right = `${window.innerWidth - rect.right}px`;
+      // Fixed offsets are measured from the viewport without its scrollbar.
+      const viewport = document.documentElement.clientWidth;
+      // Set both sides so a stylesheet `left` or `right` cannot take over.
+      if (align === 'start') {
+        popup.style.left = `${Math.max(0, Math.min(rect.left, viewport - popup.offsetWidth))}px`;
+        popup.style.right = 'auto';
+      } else {
+        popup.style.left = 'auto';
+        popup.style.right = `${viewport - rect.right}px`;
+      }
     };
     place();
     window.addEventListener('scroll', place, true);
@@ -137,7 +148,7 @@ function DropdownContent({ children, className = 'ac-menu-pop', style }: Dropdow
       window.removeEventListener('scroll', place, true);
       window.removeEventListener('resize', place);
     };
-  }, [open, rootRef, popupRef]);
+  }, [open, rootRef, popupRef, align]);
 
   if (!open) return null;
   return createPortal(
