@@ -1,6 +1,6 @@
 {
   "name": "justmegaara.anime.webapp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -9,18 +9,18 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@fluentui/react-components": "^9.75.3",
+    "@fluentui/react-icons": "^2.0.348",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
-    "tailwindcss": "^4.3.5",
     "typescript": "~6.0"
   }
 }

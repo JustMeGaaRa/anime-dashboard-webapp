@@ -1,6 +1,5 @@
 import TopBar from '@/components/layout/TopBar';
 import Dashboard from '@/components/Dashboard';
-import Toast from '@/components/Toast';
 import { MAL } from '@/lib/mal';
 import type { User } from '@/lib/mal';
 import { mapMALAnime, mapListStatus } from '@/lib/mapper';
@@ -81,7 +80,6 @@ export default async function Home() {
     <>
       <TopBar userInfo={malData?.user ?? null} />
       <Dashboard malData={malData} />
-      <Toast />
     </>
   );
 }

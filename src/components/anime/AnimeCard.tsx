@@ -1,10 +1,188 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { LIST_LABELS } from '@/lib/data';
+import Link from 'next/link';
+import {
+  Badge,
+  Body1Strong,
+  Button,
+  Caption1,
+  Card,
+  makeStyles,
+  mergeClasses,
+  ProgressBar,
+  shorthands,
+  Subtitle2,
+  tokens,
+} from '@fluentui/react-components';
+import { MoreHorizontalRegular, StarFilled } from '@fluentui/react-icons';
 import type { Anime } from '@/lib/types';
-import { Badge } from '../ui/Badge';
-import { CardMenu } from './CardMenu';
+import { ListMenu } from './ListMenu';
+import { ListBadge } from './ListStatus';
+
+const PHONE = '@media (max-width: 600px)';
+
+const useStyles = makeStyles({
+  root: {
+    position: 'relative',
+    display: 'grid',
+    gridTemplateColumns: '130px minmax(0, 1fr)',
+    gap: tokens.spacingHorizontalL,
+    height: '100%',
+    boxSizing: 'border-box',
+    transitionProperty: 'box-shadow, transform, background-color',
+    transitionDuration: tokens.durationNormal,
+    '@media (hover: hover)': {
+      ':hover': {
+        backgroundColor: tokens.colorNeutralBackground1Hover,
+        boxShadow: tokens.shadow16,
+        transform: 'translateY(-2px)',
+      },
+    },
+    ':active': { transform: 'scale(0.99)' },
+    '@media (prefers-reduced-motion: reduce)': {
+      transitionDuration: '0.01ms',
+    },
+  },
+  // Phones, in grids and carousels: poster on top, a few lines of text below.
+  stacked: {
+    [PHONE]: {
+      '--fui-Card--size': tokens.spacingHorizontalS,
+      gridTemplateColumns: 'minmax(0, 1fr)',
+      gridTemplateRows: 'auto 1fr',
+      gap: tokens.spacingVerticalS,
+    },
+  },
+  // Phones, in ranked lists: the same short text beside a small poster.
+  row: {
+    [PHONE]: { gridTemplateColumns: '88px minmax(0, 1fr)' },
+  },
+  // Moves the menu onto the poster, where it does not take width from the text.
+  menuOnPoster: {
+    [PHONE]: {
+      position: 'absolute',
+      top: tokens.spacingVerticalM,
+      right: tokens.spacingHorizontalM,
+      backgroundColor: tokens.colorBackgroundOverlay,
+      borderRadius: tokens.borderRadiusCircular,
+      // Transparent border: a 32px circle to look at, still 44px to tap.
+      ...shorthands.border('6px', 'solid', 'transparent'),
+      backgroundClip: 'padding-box',
+    },
+  },
+  titleFirst: {
+    [PHONE]: { order: -1, fontSize: tokens.fontSizeBase300, lineHeight: tokens.lineHeightBase300 },
+  },
+  statusLast: {
+    [PHONE]: { order: 1, marginTop: 'auto', paddingTop: tokens.spacingVerticalXS },
+  },
+  // Detail the phone card leaves to the detail page.
+  extra: {
+    [PHONE]: { display: 'none' },
+  },
+  poster: {
+    position: 'relative',
+    alignSelf: 'start',
+    aspectRatio: '5 / 7',
+    overflow: 'hidden',
+    borderRadius: tokens.borderRadiusMedium,
+    backgroundColor: tokens.colorNeutralBackground3,
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+  },
+  position: {
+    position: 'absolute',
+    left: tokens.spacingHorizontalXS,
+    top: tokens.spacingVerticalXS,
+    fontVariantNumeric: 'tabular-nums',
+  },
+  rating: {
+    position: 'absolute',
+    left: tokens.spacingHorizontalXS,
+    bottom: tokens.spacingVerticalS,
+  },
+  progress: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  body: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXS,
+    minWidth: 0,
+  },
+  top: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: tokens.spacingHorizontalS,
+  },
+  badges: {
+    display: 'flex',
+    whiteSpace: 'nowrap',
+    flexWrap: 'wrap',
+    gap: tokens.spacingHorizontalXS,
+  },
+  // Sits above the stretched title link so it stays clickable.
+  menuButton: {
+    position: 'relative',
+    zIndex: 1,
+  },
+  title: {
+    margin: 0,
+    display: '-webkit-box',
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical',
+    overflow: 'hidden',
+  },
+  // The ::after overlay makes the whole card open the detail page.
+  link: {
+    color: 'inherit',
+    textDecorationLine: 'none',
+    '::after': {
+      content: '""',
+      position: 'absolute',
+      inset: 0,
+      borderRadius: tokens.borderRadiusMedium,
+    },
+    ':focus-visible': {
+      outlineStyle: 'none',
+    },
+    ':focus-visible::after': {
+      outline: `${tokens.strokeWidthThick} solid ${tokens.colorStrokeFocus2}`,
+    },
+  },
+  muted: {
+    color: tokens.colorNeutralForeground3,
+  },
+  stats: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: tokens.spacingHorizontalM,
+  },
+  stat: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalXS,
+  },
+  star: {
+    color: tokens.colorPaletteMarigoldForeground2,
+  },
+  genres: {
+    marginTop: 'auto',
+    paddingTop: tokens.spacingVerticalS,
+  },
+});
+
+const STATUS_COLORS = {
+  'Currently Airing': 'success',
+  Upcoming: 'brand',
+  Finished: 'informative',
+} as const;
 
 interface AnimeCardProps {
   anime: Anime;
@@ -12,9 +190,12 @@ interface AnimeCardProps {
   watchedEps: number;
   onSetList: (key: string) => void;
   onRemove: () => void;
-  density?: 'compact' | 'regular' | 'comfy';
-  clickable?: boolean;
   showListStatus?: boolean;
+  className?: string;
+  /** Place in a ranked list, shown on the poster. */
+  position?: number;
+  /** How the card is arranged on phones. */
+  phoneLayout?: 'stacked' | 'row';
 }
 
 export default function AnimeCard({
@@ -23,100 +204,95 @@ export default function AnimeCard({
   watchedEps,
   onSetList,
   onRemove,
-  density = 'regular',
-  clickable = true,
   showListStatus = false,
+  className,
+  position,
+  phoneLayout = 'stacked',
 }: AnimeCardProps) {
-  const router = useRouter();
-
-  const handleClick = () => {
-    if (clickable) router.push('/anime/' + anime.id);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    // Only handle keys pressed on the card itself, so Enter/Space on the menu
-    // trigger or its items still reach those controls instead of navigating.
-    if (e.target !== e.currentTarget) return;
-    if (clickable && (e.key === 'Enter' || e.key === ' ')) {
-      e.preventDefault();
-      router.push('/anime/' + anime.id);
-    }
-  };
-
-  let statusVariant: 'default' | 'airing' | 'upcoming' = 'default';
-  if (anime.status === 'Currently Airing') statusVariant = 'airing';
-  else if (anime.status === 'Upcoming') statusVariant = 'upcoming';
+  const styles = useStyles();
+  const stacked = phoneLayout === 'stacked';
 
   return (
-    <article
-      className={'ac-card ac-card--' + density + (clickable ? ' ac-card--clickable' : '')}
-      onClick={handleClick}
-      role={clickable ? 'button' : undefined}
-      tabIndex={clickable ? 0 : undefined}
-      onKeyDown={handleKeyDown}
-    >
-      <div className="ac-poster">
+    <Card className={mergeClasses(styles.root, stacked ? styles.stacked : styles.row, className)}>
+      <div className={styles.poster}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={anime.poster} alt="" />
-        <span className="ac-rating-pill">{anime.ageRating}</span>
+        <img className={styles.image} src={anime.poster} alt="" />
+        {position !== undefined && (
+          <Badge className={styles.position} appearance="filled" color="brand" size="large" shape="rounded">
+            #{position}
+          </Badge>
+        )}
+        <Badge className={styles.rating} appearance="filled" color="subtle" shape="rounded">
+          {anime.ageRating}
+        </Badge>
         {currentList === 'watching' && (
-          <div className="ac-progress">
-            <div
-              className="ac-progress-bar"
-              style={{ width: `${anime.episodes > 0 ? Math.min(100, (watchedEps / anime.episodes) * 100) : 0}%` }}
-            />
-          </div>
+          <ProgressBar
+            className={styles.progress}
+            thickness="large"
+            value={anime.episodes > 0 ? Math.min(1, watchedEps / anime.episodes) : 0}
+            aria-label="Watch progress"
+          />
         )}
       </div>
-      <div className="ac-body">
-        <div className="ac-body-top">
-          <div className="ac-body-badges">
-            <Badge variant={statusVariant}>{anime.status}</Badge>
+      <div className={styles.body}>
+        <div className={mergeClasses(styles.top, stacked && styles.statusLast)}>
+          <div className={styles.badges}>
+            <Badge appearance="tint" color={STATUS_COLORS[anime.status]}>
+              {anime.status}
+            </Badge>
             {showListStatus && currentList && (
-              <div className="ac-list-tag">
-                <span className={`ac-dot ac-dot--${currentList}`}></span>
-                {LIST_LABELS[currentList]}
-              </div>
+              <ListBadge list={currentList} />
             )}
           </div>
-          <CardMenu
-            anime={anime}
-            currentList={currentList}
+          <ListMenu
+            current={currentList}
             onSetList={onSetList}
             onRemove={onRemove}
+            trigger={
+              <Button
+                className={mergeClasses(styles.menuButton, stacked && styles.menuOnPoster)}
+                appearance="subtle"
+                icon={<MoreHorizontalRegular />}
+                aria-label={`Manage ${anime.title}`}
+              />
+            }
           />
         </div>
-        <div className="ac-season" title={anime.season}>
+        <Caption1 className={styles.muted} truncate wrap={false}>
           {anime.season}
-        </div>
-        <h3 className="ac-title" title={anime.title}>
-          {anime.title}
-        </h3>
-        <div className="ac-stats">
-          <span className="ac-stat">
-            <span className="ac-star">★</span>
-            <span className="ac-stat-num">{anime.score.toFixed(2)}</span>
-            <span className="ac-stat-sub">{anime.userCount.toLocaleString('en-US')} users</span>
+        </Caption1>
+        <Subtitle2 as="h3" className={mergeClasses(styles.title, stacked && styles.titleFirst)}>
+          <Link className={styles.link} href={`/anime/${anime.id}`} title={anime.title}>
+            {anime.title}
+          </Link>
+        </Subtitle2>
+        <div className={styles.stats}>
+          <span className={styles.stat}>
+            <StarFilled className={styles.star} />
+            <Body1Strong>{anime.score.toFixed(2)}</Body1Strong>
+            <Caption1 className={mergeClasses(styles.muted, styles.extra)}>{anime.userCount.toLocaleString('en-US')} users</Caption1>
           </span>
-          <span className="ac-stat">
-            <span className="ac-stat-hash">#</span>
-            <span className="ac-stat-num">{anime.rank.toLocaleString('en-US')}</span>
-            <span className="ac-stat-sub">Ranking</span>
-          </span>
+          {/* Skipped when the poster badge already shows the same number. */}
+          {anime.rank !== position && (
+            <span className={mergeClasses(styles.stat, styles.extra)}>
+              <Body1Strong>#{anime.rank.toLocaleString('en-US')}</Body1Strong>
+              <Caption1 className={styles.muted}>Ranking</Caption1>
+            </span>
+          )}
         </div>
         {currentList === 'watching' && (
-          <div className="ac-eps">
+          <Caption1 className={styles.muted}>
             Ep {watchedEps} / {anime.episodes || '?'}
-          </div>
+          </Caption1>
         )}
-        <div className="ac-badges">
-          {anime.genres.map((g) => (
-            <span key={g} className="ac-badge">
+        <div className={mergeClasses(styles.badges, styles.genres, styles.extra)}>
+          {anime.genres.filter(Boolean).map((g) => (
+            <Badge key={g} appearance="outline" color="informative" shape="rounded">
               {g}
-            </span>
+            </Badge>
           ))}
         </div>
       </div>
-    </article>
+    </Card>
   );
 }

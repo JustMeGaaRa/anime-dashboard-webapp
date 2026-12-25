@@ -1,18 +1,110 @@
 'use client';
 
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useCallback, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import {
+  Avatar,
+  Button,
+  makeStyles,
+  mergeClasses,
+  Menu,
+  MenuGroup,
+  MenuGroupHeader,
+  MenuItem,
+  MenuList,
+  MenuPopover,
+  MenuTrigger,
+  SearchBox,
+  Subtitle2,
+  tokens,
+} from '@fluentui/react-components';
+import { ArrowLeftRegular, SearchRegular, SignOutRegular } from '@fluentui/react-icons';
 import type { User } from '@/lib/mal';
 import { logout } from '@/app/actions';
-import { DropdownMenu } from '../ui/DropdownMenu';
+import { NavLinks } from '../ui/NavLinks';
+
+const NAV_ITEMS = [
+  { href: '/', label: 'Dashboard' },
+  { href: '/trending', label: 'Top Anime' },
+];
+
+const useStyles = makeStyles({
+  root: {
+    position: 'sticky',
+    top: 0,
+    zIndex: 10,
+    // On phones the brand row scrolls away and only the navigation stays pinned.
+    '@media (max-width: 700px)': { top: '-56px' },
+    backgroundColor: tokens.colorNeutralBackground1,
+    boxShadow: tokens.shadow8,
+  },
+  inner: {
+    display: 'grid',
+    gridTemplateColumns: 'auto 1fr auto auto',
+    gridTemplateAreas: '"brand nav search account"',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalXXL,
+    maxWidth: '1320px',
+    margin: '0 auto',
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalXXL}`,
+    '@media (max-width: 700px)': {
+      gridTemplateColumns: 'minmax(0, 1fr) auto auto',
+      gridTemplateAreas: '"brand toggle account" "nav nav nav"',
+      columnGap: tokens.spacingHorizontalS,
+      rowGap: tokens.spacingVerticalXS,
+      padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalL}`,
+    },
+  },
+  brand: {
+    gridArea: 'brand',
+    display: 'flex',
+    alignItems: 'center',
+    minHeight: '44px',
+    color: 'inherit',
+    textDecorationLine: 'none',
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+  },
+  brandText: {
+    '@media (max-width: 359px)': { fontSize: tokens.fontSizeBase300 },
+  },
+  nav: { gridArea: 'nav' },
+  search: {
+    gridArea: 'search',
+    width: '260px',
+    '@media (max-width: 700px)': { display: 'none' },
+  },
+  searchBox: { flexGrow: 1, width: '100%', minWidth: 0, maxWidth: 'none' },
+  searchInput: { minWidth: 0, width: '100%' },
+  // The open search field takes over the brand row on phones.
+  searchOpen: {
+    '@media (max-width: 700px)': {
+      display: 'flex',
+      alignItems: 'center',
+      gap: tokens.spacingHorizontalS,
+      width: 'auto',
+      gridArea: '1 / 1 / 2 / -1',
+    },
+  },
+  hiddenOnPhone: {
+    '@media (max-width: 700px)': { display: 'none' },
+  },
+  phoneOnly: {
+    display: 'none',
+    '@media (max-width: 700px)': { display: 'inline-flex' },
+  },
+  searchToggle: { gridArea: 'toggle' },
+  account: { gridArea: 'account' },
+});
 
 interface TopBarProps {
   userInfo?: User | null;
 }
 
 export default function TopBar({ userInfo }: TopBarProps) {
+  const styles = useStyles();
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -22,132 +114,120 @@ export default function TopBar({ userInfo }: TopBarProps) {
   // We use local state for the input but reset it when the URL changes via the key prop below
   const [searchQuery, setSearchQuery] = useState(q);
 
-  const initials = userInfo?.name
-    ? userInfo.name.slice(0, 2).toUpperCase()
-    : 'JM';
+  const [searchOpen, setSearchOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
-  const handleLogout = async () => {
-    await logout();
+  // flushSync so the field is visible when focused; phones only raise the keyboard from a tap.
+  const openSearch = useCallback(() => {
+    flushSync(() => setSearchOpen(true));
+    searchInputRef.current?.focus();
+  }, []);
+
+  const closeSearch = () => {
+    flushSync(() => setSearchOpen(false));
+    toggleRef.current?.focus();
   };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
-        searchInputRef.current?.focus();
+        openSearch();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [openSearch]);
 
-  const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && searchQuery.trim()) {
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      setSearchOpen(false);
       router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
 
   return (
-    <header className="topbar">
-      <div className="topbar-inner">
-        <Link href="/" className="brand" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <div className="brand-name">
-            JustMeGaaRa <span className="brand-x">/</span> Anime
-          </div>
+    <header className={styles.root}>
+      <div className={styles.inner}>
+        <Link href="/" className={mergeClasses(styles.brand, searchOpen && styles.hiddenOnPhone)}>
+          <Subtitle2 wrap={false} truncate block className={styles.brandText}>
+            JustMeGaaRa / Anime
+          </Subtitle2>
         </Link>
-        <nav className="topnav">
-          <Link href="/" className={'topnav-link' + (pathname === '/' ? ' is-active' : '')}>
-            Dashboard
-          </Link>
-          <Link
-            href="/trending"
-            className={'topnav-link' + (pathname === '/trending' ? ' is-active' : '')}
-          >
-            Top Anime
-          </Link>
-        </nav>
-        <div className="search">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-            <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.6" />
-            <path d="M11 11 L14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-          <input
+        <NavLinks label="Main" className={styles.nav} items={NAV_ITEMS} current={pathname} />
+        <form
+          role="search"
+          className={mergeClasses(styles.search, searchOpen && styles.searchOpen)}
+          onSubmit={handleSearch}
+          onKeyDown={(e) => {
+            if (searchOpen && e.key === 'Escape') closeSearch();
+          }}
+        >
+          {searchOpen && (
+            <Button
+              className={styles.phoneOnly}
+              appearance="subtle"
+              icon={<ArrowLeftRegular />}
+              aria-label="Close search"
+              onClick={closeSearch}
+            />
+          )}
+          <SearchBox
             key={q}
+            size="large"
+            appearance="filled-darker"
             ref={searchInputRef}
-            placeholder="Search titles…"
+            className={styles.searchBox}
+            input={{ className: styles.searchInput }}
+            placeholder="Search titles"
+            aria-label="Search titles"
+            aria-keyshortcuts="Control+K Meta+K"
+            enterKeyHint="search"
             defaultValue={q}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={handleSearch}
+            onChange={(_, data) => setSearchQuery(data.value)}
           />
-          <span className="search-kbd">⌘K</span>
-        </div>
-        <div className="topbar-right">
+        </form>
+        <Button
+          ref={toggleRef}
+          className={mergeClasses(styles.phoneOnly, styles.searchToggle, searchOpen && styles.hiddenOnPhone)}
+          appearance="subtle"
+          icon={<SearchRegular />}
+          aria-label="Open search"
+          onClick={openSearch}
+        />
+        <div className={mergeClasses(styles.account, searchOpen && styles.hiddenOnPhone)}>
           {userInfo ? (
-            <DropdownMenu className="ac-menu">
-              <DropdownMenu.Trigger
-                className="avatar-trigger"
-                style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
-              >
-                {userInfo.picture ? (
-                  <Image
-                    src={userInfo.picture}
-                    alt={userInfo.name}
-                    width={32}
-                    height={32}
-                    className="avatar"
-                    title={userInfo.name}
-                    style={{ borderRadius: '50%', objectFit: 'cover' }}
-                  />
-                ) : (
-                  <div className="avatar" title={userInfo.name}>
-                    {initials}
-                  </div>
-                )}
-              </DropdownMenu.Trigger>
-
-              <DropdownMenu.Content className="ac-menu-pop profile-dropdown" style={{ minWidth: '180px' }}>
-                <DropdownMenu.Label>User</DropdownMenu.Label>
-                <div className="ac-menu-item" style={{ cursor: 'default' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                    <div style={{ fontWeight: 600, color: 'var(--fg)' }}>{userInfo.name}</div>
-                    <div style={{ fontSize: '11px', color: 'var(--fg-3)' }}>MyAnimeList Profile</div>
-                  </div>
-                </div>
-                <DropdownMenu.Separator />
-                <DropdownMenu.Item
-                  variant="danger"
-                  onClick={handleLogout}
-                  style={{ width: '100%', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer' }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center' }}>
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      style={{ marginRight: '8px' }}
-                    >
-                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                      <polyline points="16 17 21 12 16 7" />
-                      <line x1="21" y1="12" x2="9" y2="12" />
-                    </svg>
-                    Logout
-                  </div>
-                </DropdownMenu.Item>
-              </DropdownMenu.Content>
-            </DropdownMenu>
+            <Menu>
+              <MenuTrigger disableButtonEnhancement>
+                <Button
+                  appearance="transparent"
+                  aria-label="Account"
+                  icon={
+                    <Avatar
+                      name={userInfo.name}
+                      image={userInfo.picture ? { src: userInfo.picture } : undefined}
+                      size={32}
+                      color="brand"
+                    />
+                  }
+                />
+              </MenuTrigger>
+              <MenuPopover>
+                <MenuList>
+                  <MenuGroup>
+                    <MenuGroupHeader>{userInfo.name} · MyAnimeList</MenuGroupHeader>
+                    <MenuItem icon={<SignOutRegular />} onClick={() => logout()}>
+                      Logout
+                    </MenuItem>
+                  </MenuGroup>
+                </MenuList>
+              </MenuPopover>
+            </Menu>
           ) : (
-            <Link
-              href="/auth/login"
-              className="action-link"
-              style={{ fontSize: '13px', padding: '6px 12px' }}
-            >
-              Sign in with MAL
-            </Link>
+            <Button as="a" href="/auth/login" appearance="primary" shape="circular" aria-label="Sign in with MAL">
+              Sign in<span className={styles.hiddenOnPhone}>&nbsp;with MAL</span>
+            </Button>
           )}
         </div>
       </div>

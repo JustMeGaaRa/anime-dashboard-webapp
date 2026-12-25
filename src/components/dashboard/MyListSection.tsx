@@ -1,10 +1,57 @@
 'use client';
 
-import React from 'react';
+import {
+  Button,
+  CounterBadge,
+  Dropdown,
+  makeStyles,
+  Option,
+  shorthands,
+  Tab,
+  TabList,
+  tokens,
+  Tooltip,
+} from '@fluentui/react-components';
+import {
+  ArrowSortDownLinesRegular,
+  ArrowSortUpLinesRegular,
+  TextBulletListRegular,
+} from '@fluentui/react-icons';
 import type { Anime } from '@/lib/types';
 import AnimeCard from '../anime/AnimeCard';
 import { FILTERS } from '@/lib/data';
 import type { MALListItem } from '@/app/page';
+import { ListDot } from '../anime/ListStatus';
+import { EmptyState } from '../ui/EmptyState';
+import { useLayoutStyles } from '../ui/layout';
+import { SectionHeader } from '../ui/SectionHeader';
+
+const useStyles = makeStyles({
+  sort: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+  },
+  dropdown: { minWidth: '160px' },
+  // Matches the borderless dropdown beside it.
+  sortButton: {
+    backgroundColor: tokens.colorNeutralBackground1,
+    ...shorthands.borderColor('transparent'),
+  },
+  tabs: {
+    overflowX: 'auto',
+    scrollbarWidth: 'none',
+    padding: tokens.spacingVerticalXXS,
+    marginBottom: tokens.spacingVerticalL,
+  },
+  count: { marginLeft: tokens.spacingHorizontalS },
+});
+
+const SORT_LABELS = {
+  date_added: 'Date Added',
+  name: 'Name',
+  release_date: 'Release Date',
+} as const;
 
 interface MyListSectionProps {
   filteredMyList: Anime[];
@@ -14,7 +61,7 @@ interface MyListSectionProps {
   watchedEpsMap: Record<string, number>;
   activeFilter: string;
   setActiveFilter: (f: string) => void;
-  sortBy: string;
+  sortBy: keyof typeof SORT_LABELS;
   setSortBy: (s: 'name' | 'release_date' | 'date_added') => void;
   sortOrder: 'asc' | 'desc';
   setSortOrder: (o: 'asc' | 'desc') => void;
@@ -37,70 +84,76 @@ export function MyListSection({
   handleSetList,
   handleRemove,
 }: MyListSectionProps) {
+  const styles = useStyles();
+  const layout = useLayoutStyles();
+  const sortLabel = sortOrder === 'asc' ? 'Sort ascending' : 'Sort descending';
+
   return (
-    <section className="section">
-      <header className="section-head">
-        <div>
-          <h2 className="section-title">My list</h2>
-          <p className="section-sub">Everything you&apos;re tracking</p>
-        </div>
-        <div className="section-actions">
-          <div className="ta-sort">
-            <span className="ta-sort-label">Sort by</span>
-            <select
-              className="ta-sort-select"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as 'name' | 'release_date' | 'date_added')}
-            >
-              <option value="date_added">Date Added</option>
-              <option value="name">Name</option>
-              <option value="release_date">Release Date</option>
-            </select>
-            <button
-              className="sort-toggle"
+    <section className={layout.section}>
+      <SectionHeader title="My list" subtitle="Everything you're tracking">
+        <div className={styles.sort}>
+          <Dropdown
+            size="large"
+            appearance="filled-lighter"
+            className={styles.dropdown}
+            aria-label="Sort by"
+            value={SORT_LABELS[sortBy]}
+            selectedOptions={[sortBy]}
+            onOptionSelect={(_, data) => setSortBy(data.optionValue as keyof typeof SORT_LABELS)}
+          >
+            {Object.entries(SORT_LABELS).map(([value, label]) => (
+              <Option key={value} value={value}>
+                {label}
+              </Option>
+            ))}
+          </Dropdown>
+          <Tooltip content={sortLabel} relationship="label">
+            <Button
+              className={styles.sortButton}
+              icon={sortOrder === 'asc' ? <ArrowSortUpLinesRegular /> : <ArrowSortDownLinesRegular />}
               onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-              title={sortOrder === 'asc' ? 'Sort Ascending' : 'Sort Descending'}
-            >
-              {sortOrder === 'asc' ? (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 8 4-4 4 4" /><path d="M7 4v16" /><path d="M11 12h10" /><path d="M11 16h7" /><path d="M11 20h4" /><path d="M11 8h10" /></svg>
-              ) : (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 16 4 4 4-4" /><path d="M7 20V4" /><path d="M11 12h10" /><path d="M11 16h7" /><path d="M11 20h4" /><path d="M11 8h10" /></svg>
-              )}
-            </button>
-          </div>
+            />
+          </Tooltip>
         </div>
-      </header>
-      <div className="filters" role="tablist" aria-label="Filter my list">
+      </SectionHeader>
+      <TabList
+        className={styles.tabs}
+        appearance="filled-circular"
+        aria-label="Filter my list"
+        selectedValue={activeFilter}
+        onTabSelect={(_, data) => setActiveFilter(data.value as string)}
+      >
         {FILTERS.map((f) => {
           const count = malList
             ? malList.filter((item) => item.listKey === f.key).length
-            : (lists as Record<string, string>)[f.key] !== undefined
-              ? Object.values(lists).filter((v) => v === f.key).length
-              : 0;
+            : Object.values(lists).filter((v) => v === f.key).length;
           return (
-            <button
-              key={f.key}
-              role="tab"
-              aria-selected={activeFilter === f.key}
-              className={'filter-chip' + (activeFilter === f.key ? ' is-active' : '')}
-              onClick={() => setActiveFilter(f.key)}
-            >
-              <span className={'filter-dot filter-dot--' + f.key}></span>
+            <Tab key={f.key} id={`list-tab-${f.key}`} value={f.key} aria-controls="list-panel" icon={<ListDot list={f.key} />}>
               {f.label}
-              <span className="filter-count">{count}</span>
-            </button>
+              <CounterBadge
+                className={styles.count}
+                count={count}
+                showZero
+                overflowCount={9999}
+                appearance="filled"
+                color="informative"
+              />
+            </Tab>
           );
         })}
-      </div>
-      <div className="grid">
+      </TabList>
+      <div
+        className={layout.grid}
+        id="list-panel"
+        role="tabpanel"
+        aria-labelledby={`list-tab-${activeFilter}`}
+      >
         {filteredMyList.length === 0 ? (
-          <div className="empty">
-            <div className="empty-mark">∅</div>
-            <div className="empty-title">
-              Nothing in {FILTERS.find((f) => f.key === activeFilter)?.label.toLowerCase()}
-            </div>
-            <div className="empty-sub">Use the menu on any card to move it here.</div>
-          </div>
+          <EmptyState
+            icon={<TextBulletListRegular />}
+            title={`Nothing in ${FILTERS.find((f) => f.key === activeFilter)?.label.toLowerCase()}`}
+            body="Use the menu on any card to move it here."
+          />
         ) : (
           filteredMyList.map((a) => (
             <AnimeCard

@@ -1,6 +1,5 @@
 import TopBar from '@/components/layout/TopBar';
 import SearchResults from '@/components/SearchResults';
-import Toast from '@/components/Toast';
 import { MAL } from '@/lib/mal';
 import { mapMALAnime, mapListStatus } from '@/lib/mapper';
 import { cookies } from 'next/headers';
@@ -36,6 +35,11 @@ const ANIME_FIELDS = [
 
 interface PageProps {
   searchParams: Promise<{ q?: string }>;
+}
+
+export async function generateMetadata({ searchParams }: PageProps) {
+  const { q } = await searchParams;
+  return { title: q ? `Search: ${q}` : 'Search' };
 }
 
 export default async function SearchPage({ searchParams }: PageProps) {
@@ -77,7 +81,6 @@ export default async function SearchPage({ searchParams }: PageProps) {
     <>
       <TopBar userInfo={userInfo} />
       <SearchResults key={query} query={query || ''} initialData={searchData} />
-      <Toast />
     </>
   );
 }

@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
 import type { Anime } from '@/lib/types';
 import AnimeCard from '../anime/AnimeCard';
 import HorizontalScroller from '../HorizontalScroller';
+import { useLayoutStyles } from '../ui/layout';
+import { SectionHeader } from '../ui/SectionHeader';
 
 interface RecentlyWatchedSectionProps {
   recentlyWatched: Anime[];
@@ -20,19 +21,15 @@ export function RecentlyWatchedSection({
   handleSetList,
   handleRemove,
 }: RecentlyWatchedSectionProps) {
+  const layout = useLayoutStyles();
   if (recentlyWatched.length === 0) return null;
 
   return (
-    <section className="section">
-      <header className="section-head">
-        <div>
-          <h2 className="section-title">Recently watched</h2>
-          <p className="section-sub">Pick up where you left off</p>
-        </div>
-      </header>
+    <section className={layout.section}>
+      <SectionHeader title="Recently watched" subtitle="Pick up where you left off" />
       <HorizontalScroller>
         {recentlyWatched.map((a) => (
-          <div className="row-card" key={a.id}>
+          <div className={layout.rowCard} key={a.id}>
             <AnimeCard
               anime={a}
               currentList={listsMap[a.id] ?? null}

@@ -1,12 +1,31 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import { Body1, makeStyles, Spinner, Title2, tokens } from '@fluentui/react-components';
 import { useStore } from '@/lib/store';
 import AnimeCard from './anime/AnimeCard';
+import { useLayoutStyles } from './ui/layout';
+import { NavLinks } from './ui/NavLinks';
 import type { Anime, ListKey } from '@/lib/types';
 import { updateAnimeStatus, deleteAnimeFromList } from '@/app/actions';
 import { unmapListStatus } from '@/lib/mapper';
+
+const useStyles = makeStyles({
+  filters: {
+    marginBottom: tokens.spacingVerticalXXL,
+  },
+  list: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalM,
+  },
+  end: {
+    display: 'flex',
+    justifyContent: 'center',
+    padding: `${tokens.spacingVerticalXXL} 0`,
+    color: tokens.colorNeutralForeground3,
+  },
+});
 
 interface TrendingItem {
   anime: Anime;
@@ -28,6 +47,8 @@ const TRENDING_TYPES = [
 ];
 
 export default function TrendingAll({ initialData, currentType }: TrendingAllProps) {
+  const styles = useStyles();
+  const layout = useLayoutStyles();
   const { lists, watchedEps, setListFor, removeFrom } = useStore();
   const [localData, setLocalData] = useState<TrendingItem[]>(initialData);
   const [count, setCount] = useState(12);
@@ -86,53 +107,44 @@ export default function TrendingAll({ initialData, currentType }: TrendingAllPro
   const items = localData.slice(0, count);
 
   return (
-    <main className="page">
-      <div className="ta-head">
-        <div>
-          <h1 className="ta-title">{currentInfo.label}</h1>
-          <p className="ta-sub">
-            {currentInfo.sub} · Showing {items.length} of {total}
-          </p>
-        </div>
+    <main className={layout.page}>
+      <div className={layout.pageHead}>
+        <Title2 as="h1">{currentInfo.label}</Title2>
+        <Body1 className={layout.muted}>
+          {currentInfo.sub} · Showing {items.length} of {total}
+        </Body1>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
-        <div className="filters" style={{ marginBottom: 0 }}>
-          {TRENDING_TYPES.map((type) => (
-            <Link
-              key={type.id}
-              href={`/trending?type=${type.id}`}
-              className={`filter-chip ${currentType === type.id ? 'is-active' : ''}`}
-              scroll={false}
-            >
-              {type.label}
-            </Link>
-          ))}
-        </div>
-      </div>
+      <NavLinks
+        label="Ranking"
+        variant="pill"
+        scroll={false}
+        className={styles.filters}
+        current={`/trending?type=${currentType}`}
+        items={TRENDING_TYPES.map((type) => ({ href: `/trending?type=${type.id}`, label: type.label }))}
+      />
 
-      <div className="ta-list">
+      <div className={styles.list}>
         {items.map((item, i) => (
-          <div className="ta-row" key={item.anime.id}>
-            <div className="ta-rank">{String(i + 1).padStart(2, '0')}</div>
-            <AnimeCard
-              anime={item.anime}
-              currentList={item.listKey ?? lists[item.anime.id] ?? null}
-              watchedEps={item.watchedEps || (watchedEps[item.anime.id] ?? 0)}
-              onSetList={(k) => handleSetList(item.anime.id, k)}
-              onRemove={() => handleRemove(item.anime.id)}
-              showListStatus={true}
-            />
-          </div>
+          <AnimeCard
+            key={item.anime.id}
+            position={i + 1}
+            anime={item.anime}
+            currentList={item.listKey ?? lists[item.anime.id] ?? null}
+            watchedEps={item.watchedEps || (watchedEps[item.anime.id] ?? 0)}
+            onSetList={(k) => handleSetList(item.anime.id, k)}
+            onRemove={() => handleRemove(item.anime.id)}
+            showListStatus={true}
+            phoneLayout="row"
+          />
         ))}
         {count < total && (
-          <div className="ta-sentinel" ref={sentinelRef}>
-            <div className="ta-spinner"></div>
-            Loading more…
+          <div className={styles.end} ref={sentinelRef}>
+            <Spinner size="tiny" label="Loading more…" />
           </div>
         )}
-        {count >= total && total > 0 && <div className="ta-end">You&apos;ve reached the end.</div>}
-        {total === 0 && <div className="ta-end">No data available at the moment.</div>}
+        {count >= total && total > 0 && <Body1 className={styles.end}>You&apos;ve reached the end.</Body1>}
+        {total === 0 && <Body1 className={styles.end}>No data available at the moment.</Body1>}
       </div>
     </main>
   );

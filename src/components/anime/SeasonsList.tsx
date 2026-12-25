@@ -1,8 +1,42 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
+import {
+  Accordion,
+  AccordionHeader,
+  AccordionItem,
+  AccordionPanel,
+  Badge,
+  Body1Strong,
+  Caption1,
+  Card,
+  makeStyles,
+  tokens,
+} from '@fluentui/react-components';
 import type { Anime } from '@/lib/types';
 import { EpisodeGrid } from '../EpisodeTracker';
+import { useLayoutStyles } from '../ui/layout';
+import { SectionHeader } from '../ui/SectionHeader';
+
+const useStyles = makeStyles({
+  list: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+  },
+  card: { padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalS}` },
+  header: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalM,
+    padding: `${tokens.spacingVerticalS} 0`,
+  },
+  text: {
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  meta: { color: tokens.colorNeutralForeground3 },
+});
 
 interface SeasonsListProps {
   anime: Anime;
@@ -15,6 +49,8 @@ export function SeasonsList({
   currentWatchedEps,
   onEpisodeChange
 }: SeasonsListProps) {
+  const styles = useStyles();
+  const layout = useLayoutStyles();
   const [expandedSeason, setExpandedSeason] = useState<number | null>(null);
   const [prevWatchedEps, setPrevWatchedEps] = useState<number | null>(null);
 
@@ -37,16 +73,18 @@ export function SeasonsList({
   if (!anime.seasons?.length) return null;
 
   return (
-    <section className="dt-seasons-section section">
-      <header className="section-head">
-        <div>
-          <h2 className="section-title">Seasons</h2>
-        </div>
-      </header>
-      <div className="dt-seasons">
+    <section className={layout.section}>
+      <SectionHeader title="Seasons" />
+      <Accordion
+        className={styles.list}
+        collapsible
+        openItems={expandedSeason === null ? [] : [expandedSeason]}
+        onToggle={(_, data) => {
+          const value = data.value as number;
+          setExpandedSeason(expandedSeason === value ? null : value);
+        }}
+      >
         {anime.seasons.map((s, idx) => {
-          const isExpanded = expandedSeason === s.n;
-
           // Calculate the global episode offset for this season
           let startEp = 1;
           for (let i = 0; i < idx; i++) {
@@ -54,38 +92,32 @@ export function SeasonsList({
           }
 
           return (
-            <div key={s.n} className="dt-season-container">
-              <div
-                className={'dt-season' + (s.isCurrent ? ' is-current' : '') + (isExpanded ? ' is-expanded' : '')}
-                onClick={() => setExpandedSeason(isExpanded ? null : s.n)}
-              >
-                <div className="dt-season-n">{String(s.n).padStart(2, '0')}</div>
-                <div style={{ flex: 1 }}>
-                  <div className="dt-season-title">Season {s.n}</div>
-                  <div className="dt-season-meta">
-                    {s.year} · {s.episodes || '?'} episodes
-                  </div>
-                </div>
-                {s.isCurrent && <div className="dt-season-badge">Airing</div>}
-                <button className="dt-season-go" aria-label="Toggle season">
-                  {isExpanded ? '▾' : '›'}
-                </button>
-              </div>
-
-              {isExpanded && (
-                <div className="dt-season-tracker">
+            <Card key={s.n} className={styles.card}>
+              <AccordionItem value={s.n}>
+                <AccordionHeader expandIconPosition="end">
+                  <span className={styles.header}>
+                    <span className={styles.text}>
+                      <Body1Strong>Season {s.n}</Body1Strong>
+                      <Caption1 className={styles.meta}>
+                        {s.year} · {s.episodes || '?'} episodes
+                      </Caption1>
+                    </span>
+                    {s.isCurrent && <Badge appearance="tint" color="success">Airing</Badge>}
+                  </span>
+                </AccordionHeader>
+                <AccordionPanel>
                   <EpisodeGrid
                     totalEpisodes={s.episodes}
                     watchedCount={currentWatchedEps}
                     startEpisode={startEp}
                     onEpisodeChange={onEpisodeChange}
                   />
-                </div>
-              )}
-            </div>
+                </AccordionPanel>
+              </AccordionItem>
+            </Card>
           );
         })}
-      </div>
+      </Accordion>
     </section>
   );
 }
