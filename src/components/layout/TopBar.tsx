@@ -16,14 +16,17 @@ import {
   MenuTrigger,
   SearchBox,
   Subtitle2,
-  Tab,
-  TabList,
   tokens,
 } from '@fluentui/react-components';
 import { SignOutRegular } from '@fluentui/react-icons';
 import type { User } from '@/lib/mal';
 import { logout } from '@/app/actions';
-import { useTabNavigation } from '../ui/useTabNavigation';
+import { NavLinks } from '../ui/NavLinks';
+
+const NAV_ITEMS = [
+  { href: '/', label: 'Dashboard' },
+  { href: '/trending', label: 'Top Anime' },
+];
 
 const useStyles = makeStyles({
   root: {
@@ -63,8 +66,9 @@ const useStyles = makeStyles({
   search: {
     gridArea: 'search',
     width: '260px',
-    '@media (max-width: 700px)': { width: '100%', maxWidth: 'none' },
+    '@media (max-width: 700px)': { width: '100%' },
   },
+  searchBox: { width: '100%', maxWidth: 'none' },
   account: { gridArea: 'account' },
 });
 
@@ -76,7 +80,6 @@ export default function TopBar({ userInfo }: TopBarProps) {
   const styles = useStyles();
   const pathname = usePathname();
   const router = useRouter();
-  const navigate = useTabNavigation();
   const searchParams = useSearchParams();
   const searchInputRef = useRef<HTMLInputElement>(null);
   const q = searchParams.get('q') || '';
@@ -95,8 +98,9 @@ export default function TopBar({ userInfo }: TopBarProps) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && searchQuery.trim()) {
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
       router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
@@ -107,24 +111,22 @@ export default function TopBar({ userInfo }: TopBarProps) {
         <Link href="/" className={styles.brand}>
           <Subtitle2>JustMeGaaRa / Anime</Subtitle2>
         </Link>
-        <nav className={styles.nav}>
-          <TabList appearance="subtle-circular" selectedValue={pathname} onTabSelect={navigate}>
-            <Tab value="/">Dashboard</Tab>
-            <Tab value="/trending">Top Anime</Tab>
-          </TabList>
-        </nav>
-        <SearchBox
-          key={q}
-          size="large"
-          appearance="filled-darker"
-          ref={searchInputRef}
-          className={styles.search}
-          placeholder="Search titles (Ctrl+K)"
-          aria-label="Search titles"
-          defaultValue={q}
-          onChange={(_, data) => setSearchQuery(data.value)}
-          onKeyDown={handleSearch}
-        />
+        <NavLinks label="Main" className={styles.nav} items={NAV_ITEMS} current={pathname} />
+        <form role="search" className={styles.search} onSubmit={handleSearch}>
+          <SearchBox
+            key={q}
+            size="large"
+            appearance="filled-darker"
+            ref={searchInputRef}
+            className={styles.searchBox}
+            placeholder="Search titles"
+            aria-label="Search titles"
+            aria-keyshortcuts="Control+K Meta+K"
+            enterKeyHint="search"
+            defaultValue={q}
+            onChange={(_, data) => setSearchQuery(data.value)}
+          />
+        </form>
         <div className={styles.account}>
           {userInfo ? (
             <Menu>

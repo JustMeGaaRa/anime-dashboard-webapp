@@ -34,6 +34,8 @@ const ANIME_FIELDS = [
   'my_list_status',
 ].join(',');
 
+export const metadata = { title: 'Top Anime' };
+
 export default async function TrendingPage({
   searchParams,
 }: {

@@ -12,7 +12,7 @@ interface StoreContextValue {
   setListFor: (id: string, key: string, title?: string, silent?: boolean) => void;
   removeFrom: (id: string, title?: string) => void;
   updateWatchedEps: (id: string, eps: number) => void;
-  showToast: (msg: string) => void;
+  showToast: (msg: string, intent?: 'success' | 'error') => void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -59,11 +59,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [watchedEps]);
 
   const showToast = useCallback(
-    (msg: string) => {
+    (msg: string, intent: 'success' | 'error' = 'success') => {
       dispatchToast(
         <Toast>
           <ToastTitle>{msg}</ToastTitle>
         </Toast>,
+        // Errors stay longer so there is time to read them.
+        { intent, timeout: intent === 'error' ? 8000 : 3000 },
       );
     },
     [dispatchToast],

@@ -37,6 +37,11 @@ interface PageProps {
   searchParams: Promise<{ q?: string }>;
 }
 
+export async function generateMetadata({ searchParams }: PageProps) {
+  const { q } = await searchParams;
+  return { title: q ? `Search: ${q}` : 'Search' };
+}
+
 export default async function SearchPage({ searchParams }: PageProps) {
   const { q: query } = await searchParams;
   const cookieStore = await cookies();

@@ -1,8 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Button } from '@fluentui/react-components';
+import Link from 'next/link';
 import { ANIME, ANIME_BY_ID, RECENTLY_WATCHED_IDS } from '@/lib/data';
 import { useStore } from '@/lib/store';
 import type { MALProfileData, MALListItem } from '@/app/page';
@@ -21,7 +20,6 @@ interface DashboardProps {
 export default function Dashboard({ malData }: DashboardProps) {
   const { lists, watchedEps, setListFor, removeFrom, showToast } = useStore();
   const layout = useLayoutStyles();
-  const router = useRouter();
   const [activeFilter, setActiveFilter] = useState('watching');
   const [sortBy, setSortBy] = useState<'name' | 'release_date' | 'date_added'>('date_added');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
@@ -68,7 +66,7 @@ export default function Dashboard({ malData }: DashboardProps) {
       // Roll back so the UI matches MAL, then tell the user
       if (item) setMalList((prev) => (prev ? [...prev, item] : prev));
       if (previousKey) setListFor(id, previousKey, title, true);
-      showToast(`Couldn't remove "${title ?? 'Anime'}". Please try again.`);
+      showToast(`Couldn't remove "${title ?? 'Anime'}". Please try again.`, 'error');
     }
   };
 
@@ -185,9 +183,9 @@ export default function Dashboard({ malData }: DashboardProps) {
       />
 
       <div style={{ textAlign: 'center' }}>
-        <Button appearance="subtle" shape="circular" onClick={() => router.push('/trending')}>
+        <Link href="/trending" className={layout.textLink}>
           Browse top anime →
-        </Button>
+        </Link>
       </div>
     </main>
   );

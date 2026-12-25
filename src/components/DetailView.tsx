@@ -2,8 +2,8 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Spinner } from '@fluentui/react-components';
-import { ArrowLeftRegular } from '@fluentui/react-icons';
+import { Button } from '@fluentui/react-components';
+import { ArrowLeftRegular, ErrorCircleRegular } from '@fluentui/react-icons';
 import { ANIME_BY_ID } from '@/lib/data';
 import { useStore } from '@/lib/store';
 import AnimeCard from './anime/AnimeCard';
@@ -13,6 +13,7 @@ import { updateAnimeStatus, deleteAnimeFromList, updateAnimeEpisodes } from '@/a
 import { unmapListStatus } from '@/lib/mapper';
 import { DetailHero } from './anime/DetailHero';
 import { SeasonsList } from './anime/SeasonsList';
+import { EmptyState } from './ui/EmptyState';
 import { useLayoutStyles } from './ui/layout';
 import { SectionHeader } from './ui/SectionHeader';
 
@@ -43,13 +44,20 @@ export default function DetailView({ initialAnime }: { initialAnime: Anime | nul
     }
   }, [anime, setListFor, updateWatchedEps]);
 
+  // A direct visit has no history to go back to.
+  const goBack = () => (window.history.length > 1 ? router.back() : router.push('/'));
+
   if (!anime) {
     return (
       <main className={layout.page}>
-        <Button appearance="subtle" icon={<ArrowLeftRegular />} onClick={() => router.back()}>
+        <Button appearance="subtle" icon={<ArrowLeftRegular />} onClick={goBack}>
           Back
         </Button>
-        <Spinner label="Loading anime data..." />
+        <EmptyState
+          icon={<ErrorCircleRegular />}
+          title="Couldn't load this anime"
+          body="It may not exist, or MyAnimeList is unreachable. Reload the page to try again."
+        />
       </main>
     );
   }
@@ -71,7 +79,7 @@ export default function DetailView({ initialAnime }: { initialAnime: Anime | nul
     } catch (err) {
       console.error('[DetailView] Failed to remove from MAL:', err);
       if (previousKey) setListFor(anime.id, previousKey, anime.title, true);
-      showToast(`Couldn't remove "${anime.title}". Please try again.`);
+      showToast(`Couldn't remove "${anime.title}". Please try again.`, 'error');
     }
   };
 
@@ -93,7 +101,7 @@ export default function DetailView({ initialAnime }: { initialAnime: Anime | nul
   return (
     <main className={layout.page}>
       <div className={layout.pageHead}>
-        <Button appearance="subtle" icon={<ArrowLeftRegular />} onClick={() => router.back()}>
+        <Button appearance="subtle" icon={<ArrowLeftRegular />} onClick={goBack}>
           Back
         </Button>
       </div>
@@ -136,7 +144,7 @@ export default function DetailView({ initialAnime }: { initialAnime: Anime | nul
                     } catch (err) {
                       console.error('[DetailView] Failed to remove related anime:', err);
                       if (previousKey) setListFor(a.id, previousKey, a.title, true);
-                      showToast(`Couldn't remove "${a.title}". Please try again.`);
+                      showToast(`Couldn't remove "${a.title}". Please try again.`, 'error');
                     }
                   }}
                 />

@@ -1,20 +1,17 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Body1, makeStyles, Spinner, Tab, TabList, Title2, Title3, tokens } from '@fluentui/react-components';
+import { Body1, makeStyles, Spinner, Title2, Title3, tokens } from '@fluentui/react-components';
 import { useStore } from '@/lib/store';
 import AnimeCard from './anime/AnimeCard';
 import { useLayoutStyles } from './ui/layout';
-import { useTabNavigation } from './ui/useTabNavigation';
+import { NavLinks } from './ui/NavLinks';
 import type { Anime, ListKey } from '@/lib/types';
 import { updateAnimeStatus, deleteAnimeFromList } from '@/app/actions';
 import { unmapListStatus } from '@/lib/mapper';
 
 const useStyles = makeStyles({
-  tabs: {
-    overflowX: 'auto',
-    scrollbarWidth: 'none',
-    padding: tokens.spacingVerticalXXS,
+  filters: {
     marginBottom: tokens.spacingVerticalXXL,
   },
   list: {
@@ -62,7 +59,6 @@ const TRENDING_TYPES = [
 export default function TrendingAll({ initialData, currentType }: TrendingAllProps) {
   const styles = useStyles();
   const layout = useLayoutStyles();
-  const navigate = useTabNavigation({ scroll: false });
   const { lists, watchedEps, setListFor, removeFrom } = useStore();
   const [localData, setLocalData] = useState<TrendingItem[]>(initialData);
   const [count, setCount] = useState(12);
@@ -129,18 +125,14 @@ export default function TrendingAll({ initialData, currentType }: TrendingAllPro
         </Body1>
       </div>
 
-      <TabList
-        className={styles.tabs}
-        appearance="filled-circular"
-        selectedValue={`/trending?type=${currentType}`}
-        onTabSelect={navigate}
-      >
-        {TRENDING_TYPES.map((type) => (
-          <Tab key={type.id} value={`/trending?type=${type.id}`}>
-            {type.label}
-          </Tab>
-        ))}
-      </TabList>
+      <NavLinks
+        label="Ranking"
+        variant="pill"
+        scroll={false}
+        className={styles.filters}
+        current={`/trending?type=${currentType}`}
+        items={TRENDING_TYPES.map((type) => ({ href: `/trending?type=${type.id}`, label: type.label }))}
+      />
 
       <div className={styles.list}>
         {items.map((item, i) => (

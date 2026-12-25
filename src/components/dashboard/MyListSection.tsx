@@ -127,7 +127,7 @@ export function MyListSection({
             ? malList.filter((item) => item.listKey === f.key).length
             : Object.values(lists).filter((v) => v === f.key).length;
           return (
-            <Tab key={f.key} value={f.key}>
+            <Tab key={f.key} id={`list-tab-${f.key}`} value={f.key} aria-controls="list-panel">
               {f.label}
               <CounterBadge
                 className={styles.count}
@@ -141,7 +141,12 @@ export function MyListSection({
           );
         })}
       </TabList>
-      <div className={layout.grid}>
+      <div
+        className={layout.grid}
+        id="list-panel"
+        role="tabpanel"
+        aria-labelledby={`list-tab-${activeFilter}`}
+      >
         {filteredMyList.length === 0 ? (
           <EmptyState
             icon={<TextBulletListRegular />}

@@ -49,8 +49,7 @@ export function EpisodeGrid({
             key={ep}
             className={styles.episode}
             appearance={ep <= watchedCount ? 'primary' : 'secondary'}
-            aria-pressed={ep <= watchedCount}
-            aria-label={`Episode ${ep}`}
+            aria-label={`Episode ${ep}${ep <= watchedCount ? ', watched' : ''}`}
             onClick={() => onEpisodeChange?.(ep)}
           >
             {ep}

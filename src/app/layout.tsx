@@ -4,7 +4,7 @@ import { Providers } from './providers';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'JustMeGaaRa × Anime',
+  title: { default: 'JustMeGaaRa × Anime', template: '%s · JustMeGaaRa × Anime' },
   description: 'Personal anime dashboard',
 };
 
