@@ -783,7 +783,6 @@ img { display: block; max-width: 100%; }
 .dt-btn--list.is-set { border-color: var(--accent-line); }
 .dt-listsw { position: relative; }
 .dt-listsw-caret { font-size: 10px; color: var(--fg-3); }
-.dt-listsw-pop { right: auto; left: 0; }
 
 .dt-attrs {
   display: grid;

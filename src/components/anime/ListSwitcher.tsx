@@ -23,7 +23,7 @@ export function ListSwitcher({ current, onSetList, onRemove }: ListSwitcherProps
         <span className="dt-listsw-caret">▾</span>
       </DropdownMenu.Trigger>
       
-      <DropdownMenu.Content className="ac-menu-pop dt-listsw-pop">
+      <DropdownMenu.Content align="start">
         <DropdownMenu.Label>Move to list</DropdownMenu.Label>
         
         {LIST_ORDER.map((key) => (
