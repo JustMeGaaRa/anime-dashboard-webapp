@@ -29,16 +29,17 @@ const useStyles = makeStyles({
     gap: tokens.spacingHorizontalL,
     height: '100%',
     boxSizing: 'border-box',
-    transitionProperty: 'box-shadow, transform, background-color',
+    transitionProperty: 'box-shadow, background-color',
     transitionDuration: tokens.durationNormal,
+    transitionTimingFunction: tokens.curveEasyEase,
     '@media (hover: hover)': {
       ':hover': {
         backgroundColor: tokens.colorNeutralBackground1Hover,
-        boxShadow: tokens.shadow16,
-        transform: 'translateY(-2px)',
+        boxShadow: tokens.shadow8,
       },
     },
-    ':active': { transform: 'scale(0.99)' },
+    // Only a press on the card's link, not on its menu button.
+    ':has(h3 a:active)': { backgroundColor: tokens.colorNeutralBackground1Pressed },
     '@media (prefers-reduced-motion: reduce)': {
       transitionDuration: '0.01ms',
     },

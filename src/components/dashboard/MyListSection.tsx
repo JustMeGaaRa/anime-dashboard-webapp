@@ -5,6 +5,7 @@ import {
   CounterBadge,
   Dropdown,
   makeStyles,
+  mergeClasses,
   Option,
   shorthands,
   Tab,
@@ -117,7 +118,7 @@ export function MyListSection({
         </div>
       </SectionHeader>
       <TabList
-        className={styles.tabs}
+        className={mergeClasses('list-filters', styles.tabs)}
         appearance="filled-circular"
         aria-label="Filter my list"
         selectedValue={activeFilter}

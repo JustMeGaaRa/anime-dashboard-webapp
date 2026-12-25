@@ -2,7 +2,6 @@
 
 import { useRef, useCallback, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   Avatar,
@@ -24,6 +23,7 @@ import { ArrowLeftRegular, SearchRegular, SignOutRegular } from '@fluentui/react
 import type { User } from '@/lib/mal';
 import { logout } from '@/app/actions';
 import { NavLinks } from '../ui/NavLinks';
+import { TextLink } from '../ui/TextLink';
 
 const NAV_ITEMS = [
   { href: '/', label: 'Dashboard' },
@@ -62,8 +62,6 @@ const useStyles = makeStyles({
     display: 'flex',
     alignItems: 'center',
     minHeight: '44px',
-    color: 'inherit',
-    textDecorationLine: 'none',
     whiteSpace: 'nowrap',
     overflow: 'hidden',
   },
@@ -150,11 +148,11 @@ export default function TopBar({ userInfo }: TopBarProps) {
   return (
     <header className={styles.root}>
       <div className={styles.inner}>
-        <Link href="/" className={mergeClasses(styles.brand, searchOpen && styles.hiddenOnPhone)}>
+        <TextLink appearance="subtle" href="/" className={mergeClasses(styles.brand, searchOpen && styles.hiddenOnPhone)}>
           <Subtitle2 wrap={false} truncate block className={styles.brandText}>
             JustMeGaaRa / Anime
           </Subtitle2>
-        </Link>
+        </TextLink>
         <NavLinks label="Main" className={styles.nav} items={NAV_ITEMS} current={pathname} />
         <form
           role="search"

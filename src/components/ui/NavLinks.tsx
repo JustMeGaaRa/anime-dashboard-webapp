@@ -24,16 +24,15 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForeground2,
     fontSize: tokens.fontSizeBase300,
     borderRadius: tokens.borderRadiusMedium,
-    ':hover': { color: tokens.colorNeutralForeground1 },
+    ':hover': { color: tokens.colorNeutralForeground2Hover },
+    ':hover:active': { color: tokens.colorNeutralForeground2Pressed },
     ':focus-visible': {
       outline: `${tokens.strokeWidthThick} solid ${tokens.colorStrokeFocus2}`,
       outlineOffset: '-2px',
     },
   },
-  // Site navigation: an underline marks the current page.
-  barCurrent: {
-    color: tokens.colorNeutralForeground1,
-    fontWeight: tokens.fontWeightSemibold,
+  // Site navigation: an underline previews on hover and marks the current page.
+  bar: {
     '::after': {
       content: '""',
       position: 'absolute',
@@ -42,16 +41,37 @@ const useStyles = makeStyles({
       bottom: 0,
       height: tokens.strokeWidthThicker,
       borderRadius: tokens.borderRadiusCircular,
-      backgroundColor: tokens.colorCompoundBrandStroke,
     },
+    ':hover::after': { backgroundColor: tokens.colorNeutralStroke1Hover },
+    ':hover:active::after': { backgroundColor: tokens.colorNeutralStroke1Pressed },
+  },
+  barCurrent: {
+    color: tokens.colorNeutralForeground1,
+    fontWeight: tokens.fontWeightSemibold,
+    ':hover': { color: tokens.colorNeutralForeground1Hover },
+    ':hover:active': { color: tokens.colorNeutralForeground1Pressed },
+    '::after': { backgroundColor: tokens.colorCompoundBrandStroke },
+    ':hover::after': { backgroundColor: tokens.colorCompoundBrandStrokeHover },
+    ':hover:active::after': { backgroundColor: tokens.colorCompoundBrandStrokePressed },
   },
   // View filters: pills, matching the filters on the dashboard.
-  pill: { borderRadius: tokens.borderRadiusCircular },
+  pill: {
+    borderRadius: tokens.borderRadiusCircular,
+    ':hover': { backgroundColor: tokens.colorSubtleBackgroundHover },
+    ':hover:active': { backgroundColor: tokens.colorSubtleBackgroundPressed },
+  },
   pillCurrent: {
-    backgroundColor: tokens.colorBrandBackground,
-    color: tokens.colorNeutralForegroundOnBrand,
+    backgroundColor: tokens.colorNeutralBackground1Selected,
+    color: tokens.colorNeutralForeground1,
     fontWeight: tokens.fontWeightSemibold,
-    ':hover': { color: tokens.colorNeutralForegroundOnBrand },
+    ':hover': {
+      backgroundColor: tokens.colorNeutralBackground1Hover,
+      color: tokens.colorNeutralForeground1Hover,
+    },
+    ':hover:active': {
+      backgroundColor: tokens.colorNeutralBackground1Pressed,
+      color: tokens.colorNeutralForeground1Pressed,
+    },
   },
 });
 
@@ -81,7 +101,7 @@ export function NavLinks({ label, items, current, variant = 'bar', scroll, class
                 aria-current={isCurrent ? 'page' : undefined}
                 className={mergeClasses(
                   styles.link,
-                  variant === 'pill' && styles.pill,
+                  variant === 'pill' ? styles.pill : styles.bar,
                   isCurrent && (variant === 'pill' ? styles.pillCurrent : styles.barCurrent),
                 )}
               >

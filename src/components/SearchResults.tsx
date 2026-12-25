@@ -1,13 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { Body1, Title2 } from '@fluentui/react-components';
 import { ArrowLeftRegular, SearchRegular } from '@fluentui/react-icons';
 import { useStore } from '@/lib/store';
 import AnimeCard from './anime/AnimeCard';
 import { EmptyState } from './ui/EmptyState';
 import { useLayoutStyles } from './ui/layout';
+import { TextLink } from './ui/TextLink';
 import type { Anime, ListKey } from '@/lib/types';
 import { updateAnimeStatus, deleteAnimeFromList } from '@/app/actions';
 import { unmapListStatus } from '@/lib/mapper';
@@ -63,9 +63,9 @@ export default function SearchResults({ query, initialData }: SearchResultsProps
   return (
     <main className={layout.page}>
       <div className={layout.pageHead}>
-        <Link href="/" className={layout.textLink}>
+        <TextLink href="/" className={layout.textLink}>
           <ArrowLeftRegular /> Back to dashboard
-        </Link>
+        </TextLink>
         <Title2 as="h1">Search results</Title2>
         <Body1 className={layout.muted}>
           Found {localData.length} titles for &ldquo;{query}&rdquo;

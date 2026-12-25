@@ -40,6 +40,24 @@ body .fui-SearchBox:focus-within .fui-SearchBox__dismiss {
   min-height: 44px;
 }
 
+/* The selected list filter is neutral; the colored dot identifies the list. */
+body .list-filters .fui-Tab[aria-selected='true'] {
+  background-color: var(--colorNeutralBackground1Selected);
+  border-color: transparent;
+}
+
+body .list-filters .fui-Tab[aria-selected='true']:hover {
+  background-color: var(--colorNeutralBackground1Hover);
+}
+
+body .list-filters .fui-Tab[aria-selected='true']:hover:active {
+  background-color: var(--colorNeutralBackground1Pressed);
+}
+
+body .list-filters .fui-Tab[aria-selected='true'] .fui-Tab__content {
+  color: var(--colorNeutralForeground1);
+}
+
 /* Solid material: cards are lifted off the canvas. */
 body .fui-Card {
   --fui-Card--border-radius: var(--borderRadiusXLarge);

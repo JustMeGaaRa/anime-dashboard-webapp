@@ -42,9 +42,6 @@ export const useLayoutStyles = makeStyles({
     alignItems: 'center',
     gap: tokens.spacingHorizontalS,
     minHeight: '44px',
-    color: tokens.colorBrandForegroundLink,
-    textDecorationLine: 'none',
-    ':hover': { textDecorationLine: 'underline' },
   },
   muted: {
     color: tokens.colorNeutralForeground3,

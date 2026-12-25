@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
 import { ANIME, ANIME_BY_ID, RECENTLY_WATCHED_IDS } from '@/lib/data';
 import { useStore } from '@/lib/store';
 import type { MALProfileData, MALListItem } from '@/app/page';
@@ -12,6 +11,7 @@ import { DashboardHero } from './dashboard/DashboardHero';
 import { RecentlyWatchedSection } from './dashboard/RecentlyWatchedSection';
 import { MyListSection } from './dashboard/MyListSection';
 import { useLayoutStyles } from './ui/layout';
+import { TextLink } from './ui/TextLink';
 
 interface DashboardProps {
   malData?: MALProfileData | null;
@@ -183,9 +183,9 @@ export default function Dashboard({ malData }: DashboardProps) {
       />
 
       <div style={{ textAlign: 'center' }}>
-        <Link href="/trending" className={layout.textLink}>
+        <TextLink href="/trending" className={layout.textLink}>
           Browse top anime →
-        </Link>
+        </TextLink>
       </div>
     </main>
   );
