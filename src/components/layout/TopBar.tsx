@@ -2,33 +2,82 @@
 
 import { useRef, useEffect, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import {
+  Avatar,
+  Button,
+  makeStyles,
+  Menu,
+  MenuGroup,
+  MenuGroupHeader,
+  MenuItem,
+  MenuList,
+  MenuPopover,
+  MenuTrigger,
+  SearchBox,
+  Subtitle2,
+  Tab,
+  TabList,
+  tokens,
+} from '@fluentui/react-components';
+import { SignOutRegular } from '@fluentui/react-icons';
 import type { User } from '@/lib/mal';
 import { logout } from '@/app/actions';
-import { DropdownMenu } from '../ui/DropdownMenu';
+import { useTabNavigation } from '../ui/useTabNavigation';
+
+const useStyles = makeStyles({
+  root: {
+    position: 'sticky',
+    top: 0,
+    zIndex: 10,
+    backgroundColor: tokens.colorNeutralBackground1,
+    borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+  },
+  inner: {
+    display: 'grid',
+    gridTemplateColumns: 'auto 1fr auto auto',
+    gridTemplateAreas: '"brand nav search account"',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalXXL,
+    maxWidth: '1320px',
+    margin: '0 auto',
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalXXL}`,
+    '@media (max-width: 700px)': {
+      gridTemplateColumns: '1fr auto',
+      gridTemplateAreas: '"brand account" "search search" "nav nav"',
+      gap: tokens.spacingHorizontalM,
+    },
+  },
+  brand: {
+    gridArea: 'brand',
+    color: 'inherit',
+    textDecorationLine: 'none',
+    whiteSpace: 'nowrap',
+  },
+  nav: { gridArea: 'nav' },
+  search: {
+    gridArea: 'search',
+    width: '260px',
+    '@media (max-width: 700px)': { width: '100%', maxWidth: 'none' },
+  },
+  account: { gridArea: 'account' },
+});
 
 interface TopBarProps {
   userInfo?: User | null;
 }
 
 export default function TopBar({ userInfo }: TopBarProps) {
+  const styles = useStyles();
   const pathname = usePathname();
   const router = useRouter();
+  const navigate = useTabNavigation();
   const searchParams = useSearchParams();
   const searchInputRef = useRef<HTMLInputElement>(null);
   const q = searchParams.get('q') || '';
 
   // We use local state for the input but reset it when the URL changes via the key prop below
   const [searchQuery, setSearchQuery] = useState(q);
-
-  const initials = userInfo?.name
-    ? userInfo.name.slice(0, 2).toUpperCase()
-    : 'JM';
-
-  const handleLogout = async () => {
-    await logout();
-  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -48,106 +97,59 @@ export default function TopBar({ userInfo }: TopBarProps) {
   };
 
   return (
-    <header className="topbar">
-      <div className="topbar-inner">
-        <Link href="/" className="brand" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <div className="brand-name">
-            JustMeGaaRa <span className="brand-x">/</span> Anime
-          </div>
+    <header className={styles.root}>
+      <div className={styles.inner}>
+        <Link href="/" className={styles.brand}>
+          <Subtitle2>JustMeGaaRa / Anime</Subtitle2>
         </Link>
-        <nav className="topnav">
-          <Link href="/" className={'topnav-link' + (pathname === '/' ? ' is-active' : '')}>
-            Dashboard
-          </Link>
-          <Link
-            href="/trending"
-            className={'topnav-link' + (pathname === '/trending' ? ' is-active' : '')}
-          >
-            Top Anime
-          </Link>
+        <nav className={styles.nav}>
+          <TabList selectedValue={pathname} onTabSelect={navigate}>
+            <Tab value="/">Dashboard</Tab>
+            <Tab value="/trending">Top Anime</Tab>
+          </TabList>
         </nav>
-        <div className="search">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-            <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.6" />
-            <path d="M11 11 L14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-          <input
-            key={q}
-            ref={searchInputRef}
-            placeholder="Search titles…"
-            defaultValue={q}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={handleSearch}
-          />
-          <span className="search-kbd">⌘K</span>
-        </div>
-        <div className="topbar-right">
+        <SearchBox
+          key={q}
+          ref={searchInputRef}
+          className={styles.search}
+          placeholder="Search titles (Ctrl+K)"
+          aria-label="Search titles"
+          defaultValue={q}
+          onChange={(_, data) => setSearchQuery(data.value)}
+          onKeyDown={handleSearch}
+        />
+        <div className={styles.account}>
           {userInfo ? (
-            <DropdownMenu className="ac-menu">
-              <DropdownMenu.Trigger
-                className="avatar-trigger"
-                style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
-              >
-                {userInfo.picture ? (
-                  <Image
-                    src={userInfo.picture}
-                    alt={userInfo.name}
-                    width={32}
-                    height={32}
-                    className="avatar"
-                    title={userInfo.name}
-                    style={{ borderRadius: '50%', objectFit: 'cover' }}
-                  />
-                ) : (
-                  <div className="avatar" title={userInfo.name}>
-                    {initials}
-                  </div>
-                )}
-              </DropdownMenu.Trigger>
-
-              <DropdownMenu.Content className="ac-menu-pop profile-dropdown" style={{ minWidth: '180px' }}>
-                <DropdownMenu.Label>User</DropdownMenu.Label>
-                <div className="ac-menu-item" style={{ cursor: 'default' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                    <div style={{ fontWeight: 600, color: 'var(--fg)' }}>{userInfo.name}</div>
-                    <div style={{ fontSize: '11px', color: 'var(--fg-3)' }}>MyAnimeList Profile</div>
-                  </div>
-                </div>
-                <DropdownMenu.Separator />
-                <DropdownMenu.Item
-                  variant="danger"
-                  onClick={handleLogout}
-                  style={{ width: '100%', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer' }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center' }}>
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      style={{ marginRight: '8px' }}
-                    >
-                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                      <polyline points="16 17 21 12 16 7" />
-                      <line x1="21" y1="12" x2="9" y2="12" />
-                    </svg>
-                    Logout
-                  </div>
-                </DropdownMenu.Item>
-              </DropdownMenu.Content>
-            </DropdownMenu>
+            <Menu>
+              <MenuTrigger disableButtonEnhancement>
+                <Button
+                  appearance="transparent"
+                  aria-label="Account"
+                  icon={
+                    <Avatar
+                      name={userInfo.name}
+                      image={userInfo.picture ? { src: userInfo.picture } : undefined}
+                      size={32}
+                      color="brand"
+                    />
+                  }
+                />
+              </MenuTrigger>
+              <MenuPopover>
+                <MenuList>
+                  <MenuGroup>
+                    <MenuGroupHeader>{userInfo.name} · MyAnimeList</MenuGroupHeader>
+                    <MenuItem icon={<SignOutRegular />} onClick={() => logout()}>
+                      Logout
+                    </MenuItem>
+                  </MenuGroup>
+                </MenuList>
+              </MenuPopover>
+            </Menu>
           ) : (
-            <Link
-              href="/auth/login"
-              className="action-link"
-              style={{ fontSize: '13px', padding: '6px 12px' }}
-            >
+            <Button as="a" href="/auth/login" appearance="primary">
               Sign in with MAL
-            </Link>
+            </Button>
           )}
         </div>
       </div>

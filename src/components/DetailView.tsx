@@ -2,6 +2,8 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { Button, Spinner } from '@fluentui/react-components';
+import { ArrowLeftRegular } from '@fluentui/react-icons';
 import { ANIME_BY_ID } from '@/lib/data';
 import { useStore } from '@/lib/store';
 import AnimeCard from './anime/AnimeCard';
@@ -11,8 +13,11 @@ import { updateAnimeStatus, deleteAnimeFromList, updateAnimeEpisodes } from '@/a
 import { unmapListStatus } from '@/lib/mapper';
 import { DetailHero } from './anime/DetailHero';
 import { SeasonsList } from './anime/SeasonsList';
+import { useLayoutStyles } from './ui/layout';
+import { SectionHeader } from './ui/SectionHeader';
 
 export default function DetailView({ initialAnime }: { initialAnime: Anime | null }) {
+  const layout = useLayoutStyles();
   const router = useRouter();
   const { lists, watchedEps, setListFor, removeFrom, updateWatchedEps, showToast } = useStore();
   const anime = initialAnime;
@@ -40,14 +45,11 @@ export default function DetailView({ initialAnime }: { initialAnime: Anime | nul
 
   if (!anime) {
     return (
-      <main className="page page--detail">
-        <button onClick={() => router.back()} className="ghost-btn dt-back">
-          ← Back
-        </button>
-        <div className="empty">
-          <div className="empty-mark">...</div>
-          <div className="empty-title">Loading anime data...</div>
-        </div>
+      <main className={layout.page}>
+        <Button appearance="subtle" icon={<ArrowLeftRegular />} onClick={() => router.back()}>
+          Back
+        </Button>
+        <Spinner label="Loading anime data..." />
       </main>
     );
   }
@@ -89,10 +91,12 @@ export default function DetailView({ initialAnime }: { initialAnime: Anime | nul
     .filter((a): a is Anime => !!a);
 
   return (
-    <main className="page page--detail">
-      <button onClick={() => router.back()} className="ghost-btn dt-back" style={{ display: 'inline-flex' }}>
-        <span>←</span> Back
-      </button>
+    <main className={layout.page}>
+      <div className={layout.pageHead}>
+        <Button appearance="subtle" icon={<ArrowLeftRegular />} onClick={() => router.back()}>
+          Back
+        </Button>
+      </div>
       <DetailHero
         anime={anime}
         currentList={currentList}
@@ -107,16 +111,11 @@ export default function DetailView({ initialAnime }: { initialAnime: Anime | nul
         onEpisodeChange={handleEpisodeChange}
       />
       {related.length > 0 && (
-        <section className="section">
-          <header className="section-head">
-            <div>
-              <h2 className="section-title">More like this</h2>
-              <p className="section-sub">Based on genre and studio</p>
-            </div>
-          </header>
+        <section className={layout.section}>
+          <SectionHeader title="More like this" subtitle="Based on genre and studio" />
           <HorizontalScroller>
             {related.map((a) => (
-              <div className="row-card" key={a.id}>
+              <div className={layout.rowCard} key={a.id}>
                 <AnimeCard
                   anime={a}
                   currentList={lists[a.id] ?? null}

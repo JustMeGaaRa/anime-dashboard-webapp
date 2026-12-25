@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Link } from '@fluentui/react-components';
 import { ANIME, ANIME_BY_ID, RECENTLY_WATCHED_IDS } from '@/lib/data';
 import { useStore } from '@/lib/store';
 import type { MALProfileData, MALListItem } from '@/app/page';
@@ -11,6 +12,7 @@ import { unmapListStatus } from '@/lib/mapper';
 import { DashboardHero } from './dashboard/DashboardHero';
 import { RecentlyWatchedSection } from './dashboard/RecentlyWatchedSection';
 import { MyListSection } from './dashboard/MyListSection';
+import { useLayoutStyles } from './ui/layout';
 
 interface DashboardProps {
   malData?: MALProfileData | null;
@@ -18,6 +20,8 @@ interface DashboardProps {
 
 export default function Dashboard({ malData }: DashboardProps) {
   const { lists, watchedEps, setListFor, removeFrom, showToast } = useStore();
+  const layout = useLayoutStyles();
+  const router = useRouter();
   const [activeFilter, setActiveFilter] = useState('watching');
   const [sortBy, setSortBy] = useState<'name' | 'release_date' | 'date_added'>('date_added');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
@@ -153,7 +157,7 @@ export default function Dashboard({ malData }: DashboardProps) {
   }, [malList, lists]);
 
   return (
-    <main className="page">
+    <main className={layout.page}>
       <DashboardHero malData={malData} stats={stats} />
 
       <RecentlyWatchedSection
@@ -180,9 +184,16 @@ export default function Dashboard({ malData }: DashboardProps) {
         handleRemove={handleRemove}
       />
 
-      <div style={{ textAlign: 'center', marginTop: 8 }}>
-        <Link href="/trending" className="action-link" style={{ display: 'inline-flex' }}>
-          Browse top anime <span>→</span>
+      <div style={{ textAlign: 'center' }}>
+        <Link
+          href="/trending"
+          onClick={(e) => {
+            if (e.ctrlKey || e.metaKey) return;
+            e.preventDefault();
+            router.push('/trending');
+          }}
+        >
+          Browse top anime →
         </Link>
       </div>
     </main>

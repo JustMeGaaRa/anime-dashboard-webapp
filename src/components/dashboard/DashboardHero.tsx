@@ -1,8 +1,38 @@
 'use client';
 
-import React from 'react';
-import { Stat } from '../ui/Stat';
+import { Body1, Caption1, Card, makeStyles, Title1, Title3, tokens } from '@fluentui/react-components';
 import type { MALProfileData } from '@/app/page';
+
+const useStyles = makeStyles({
+  root: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: tokens.spacingHorizontalXXL,
+    marginBottom: '32px',
+  },
+  eyebrow: { color: tokens.colorBrandForeground1 },
+  title: {
+    display: 'block',
+    margin: 0,
+  },
+  stats: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: tokens.spacingHorizontalS,
+    '@media (max-width: 600px)': {
+      display: 'grid',
+      gridTemplateColumns: '1fr 1fr',
+      width: '100%',
+    },
+  },
+  stat: {
+    minWidth: '104px',
+    gap: 0,
+  },
+  label: { color: tokens.colorNeutralForeground3 },
+});
 
 interface DashboardHeroProps {
   malData?: MALProfileData | null;
@@ -15,29 +45,27 @@ interface DashboardHeroProps {
 }
 
 export function DashboardHero({ malData, stats }: DashboardHeroProps) {
+  const styles = useStyles();
+  const items = [
+    { label: 'Watching', value: stats.watching },
+    { label: 'Planned', value: stats.planned },
+    { label: 'Completed', value: stats.completed },
+    { label: 'On your list', value: stats.total },
+  ];
+
   return (
-    <section className="hero">
-      <div className="hero-greet">
-        <div className="hero-eyebrow">Welcome back{malData?.user.name ? `, ${malData.user.name}` : ''}</div>
-        <h1 className="hero-title">What are you watching tonight?</h1>
+    <section className={styles.root}>
+      <div>
+        <Body1 className={styles.eyebrow}>Welcome back{malData?.user.name ? `, ${malData.user.name}` : ''}</Body1>
+        <Title1 as="h1" className={styles.title}>What are you watching tonight?</Title1>
       </div>
-      <div className="hero-stats">
-        <Stat>
-          <Stat.Value>{stats.watching}</Stat.Value>
-          <Stat.Label>Watching</Stat.Label>
-        </Stat>
-        <Stat>
-          <Stat.Value>{stats.planned}</Stat.Value>
-          <Stat.Label>Planned</Stat.Label>
-        </Stat>
-        <Stat>
-          <Stat.Value>{stats.completed}</Stat.Value>
-          <Stat.Label>Completed</Stat.Label>
-        </Stat>
-        <Stat emphasis>
-          <Stat.Value>{stats.total}</Stat.Value>
-          <Stat.Label>On your list</Stat.Label>
-        </Stat>
+      <div className={styles.stats}>
+        {items.map((item) => (
+          <Card key={item.label} className={styles.stat}>
+            <Title3>{item.value}</Title3>
+            <Caption1 className={styles.label}>{item.label}</Caption1>
+          </Card>
+        ))}
       </div>
     </section>
   );

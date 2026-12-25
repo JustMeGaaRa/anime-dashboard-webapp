@@ -1,13 +1,14 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Toast, ToastTitle, useToastController } from '@fluentui/react-components';
+import { TOASTER_ID } from './toaster';
 import { ANIME_BY_ID, INITIAL_LISTS, LIST_LABELS, WATCHED_EPS } from './data';
 import type { Lists, WatchedEps } from './types';
 
 interface StoreContextValue {
   lists: Lists;
   watchedEps: WatchedEps;
-  toast: string | null;
   setListFor: (id: string, key: string, title?: string, silent?: boolean) => void;
   removeFrom: (id: string, title?: string) => void;
   updateWatchedEps: (id: string, eps: number) => void;
@@ -19,8 +20,7 @@ const StoreContext = createContext<StoreContextValue | null>(null);
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [lists, setLists] = useState<Lists>({ ...INITIAL_LISTS });
   const [watchedEps, setWatchedEps] = useState<WatchedEps>({ ...WATCHED_EPS });
-  const [toast, setToast] = useState<string | null>(null);
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { dispatchToast } = useToastController(TOASTER_ID);
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -58,11 +58,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem('justmegaara_watchedEps', JSON.stringify(watchedEps));
   }, [watchedEps]);
 
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToast(null), 1800);
-  }, []);
+  const showToast = useCallback(
+    (msg: string) => {
+      dispatchToast(
+        <Toast>
+          <ToastTitle>{msg}</ToastTitle>
+        </Toast>,
+      );
+    },
+    [dispatchToast],
+  );
 
   const setListFor = useCallback(
     (id: string, key: string, title?: string, silent?: boolean) => {
@@ -96,8 +101,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ lists, watchedEps, toast, setListFor, removeFrom, updateWatchedEps, showToast }),
-    [lists, watchedEps, toast, setListFor, removeFrom, updateWatchedEps, showToast],
+    () => ({ lists, watchedEps, setListFor, removeFrom, updateWatchedEps, showToast }),
+    [lists, watchedEps, setListFor, removeFrom, updateWatchedEps, showToast],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

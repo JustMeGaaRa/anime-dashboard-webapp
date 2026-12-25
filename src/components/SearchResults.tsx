@@ -1,9 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Body1, Button, Title2 } from '@fluentui/react-components';
+import { ArrowLeftRegular, SearchRegular } from '@fluentui/react-icons';
 import { useStore } from '@/lib/store';
 import AnimeCard from './anime/AnimeCard';
+import { EmptyState } from './ui/EmptyState';
+import { useLayoutStyles } from './ui/layout';
 import type { Anime, ListKey } from '@/lib/types';
 import { updateAnimeStatus, deleteAnimeFromList } from '@/app/actions';
 import { unmapListStatus } from '@/lib/mapper';
@@ -20,6 +24,8 @@ interface SearchResultsProps {
 }
 
 export default function SearchResults({ query, initialData }: SearchResultsProps) {
+  const layout = useLayoutStyles();
+  const router = useRouter();
   const { lists, watchedEps, setListFor, removeFrom } = useStore();
   const [localData, setLocalData] = useState<SearchItem[]>(initialData);
 
@@ -56,22 +62,19 @@ export default function SearchResults({ query, initialData }: SearchResultsProps
   };
 
   return (
-    <main className="page">
-      <div className="ta-head">
-        <div>
-          <h1 className="ta-title">Search results</h1>
-          <p className="ta-sub">
-            Found {localData.length} titles for &ldquo;{query}&rdquo;
-          </p>
-        </div>
+    <main className={layout.page}>
+      <div className={layout.pageHead}>
+        <Button appearance="subtle" icon={<ArrowLeftRegular />} onClick={() => router.push('/')}>
+          Back to dashboard
+        </Button>
+        <Title2 as="h1">Search results</Title2>
+        <Body1 className={layout.muted}>
+          Found {localData.length} titles for &ldquo;{query}&rdquo;
+        </Body1>
       </div>
 
-      <Link href="/" className="ghost-btn" style={{ marginBottom: 24, display: 'inline-flex' }}>
-        <span>←</span> Back to dashboard
-      </Link>
-
       {localData.length > 0 ? (
-        <div className="grid">
+        <div className={layout.grid}>
           {localData.map((item) => (
             <AnimeCard
               key={item.anime.id}
@@ -85,11 +88,11 @@ export default function SearchResults({ query, initialData }: SearchResultsProps
           ))}
         </div>
       ) : (
-        <div className="empty">
-          <div className="empty-mark">?</div>
-          <div className="empty-title">No results found</div>
-          <div className="empty-sub">Try searching for something else, like &ldquo;Cowboy Bebop&rdquo; or &ldquo;Frieren&rdquo;</div>
-        </div>
+        <EmptyState
+          icon={<SearchRegular />}
+          title="No results found"
+          body={'Try searching for something else, like "Cowboy Bebop" or "Frieren"'}
+        />
       )}
     </main>
   );

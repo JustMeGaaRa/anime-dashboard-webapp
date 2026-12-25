@@ -1,6 +1,5 @@
 import TopBar from '@/components/layout/TopBar';
 import DetailView from '@/components/DetailView';
-import Toast from '@/components/Toast';
 import { MAL } from '@/lib/mal';
 import { mapMALAnime } from '@/lib/mapper';
 import { cookies } from 'next/headers';
@@ -57,7 +56,6 @@ export default async function AnimePage({ params }: { params: Promise<{ id: stri
     <>
       <TopBar userInfo={userInfo} />
       <DetailView initialAnime={animeData} />
-      <Toast />
     </>
   );
 }

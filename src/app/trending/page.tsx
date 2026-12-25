@@ -1,6 +1,5 @@
 import TopBar from '@/components/layout/TopBar';
 import TrendingAll from '@/components/TrendingAll';
-import Toast from '@/components/Toast';
 import { MAL } from '@/lib/mal';
 import type { AnimeRankingType } from '@/lib/mal/types';
 import { mapMALAnime, mapListStatus } from '@/lib/mapper';
@@ -78,7 +77,6 @@ export default async function TrendingPage({
     <>
       <TopBar userInfo={userInfo} />
       <TrendingAll key={rankingType} initialData={trendingData} currentType={rankingType} />
-      <Toast />
     </>
   );
 }
